@@ -125,6 +125,7 @@ AniUnderageModelEvent::~AniUnderageModelEvent()
 bool AniUnderageModelEvent::IsEmptyEvents()
 {
     FI_HILOGI("Enter");
+    std::lock_guard<std::mutex> lock(mutex_);
     return events_.empty();
 }
 
