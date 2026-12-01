@@ -1,0 +1,20 @@
+{
+    "description": "Configuration for behaviorAwareness ets unit tests",
+    "driver": {
+        "type": "OHJSUnitTest",
+        "test-timeout": "60000",
+        "shell-timeout": "600000",
+        "bundle-name": "com.example.mydevicestatusapp",
+        "module-name": "testModule",
+        "testcase-timeout": 70000
+    },
+    "kits": [
+        {
+            "test-file-name": [
+                "ActsMsdpBehaviorAwarenessEtsTest.hap"
+            ],
+            "type": "AppInstallKit",
+            "cleanup-apps": true
+        }
+    ]
+}

@@ -211,7 +211,8 @@
         "//base/msdp/device_status:device_status_tests",
         "//base/msdp/device_status/test/fuzztest:device_status_fuzztest",
         "//base/msdp/device_status/test/fuzztest/inputevent_fuzzer:fuzztest",
-        "//base/msdp/device_status/test/fuzztest/dragdatautil_fuzzer:fuzztest"
+        "//base/msdp/device_status/test/fuzztest/dragdatautil_fuzzer:fuzztest",
+        "//base/msdp/device_status/test/unittest/ets:device_status_ets_tests"
       ]
     }
   }
