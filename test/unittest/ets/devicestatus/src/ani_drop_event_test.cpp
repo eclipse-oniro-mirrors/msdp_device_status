@@ -219,23 +219,21 @@ HWTEST_F(AniDropEventTest, DuplicateReturnsSubscribeErrorAndKeepsOriginal, TestS
     EXPECT_EQ(Unsubscribe(&callback), 0);
 }
 
-HWTEST_F(AniDropEventTest, SubscribeFailureMapsErrorsAndRollsBack, TestSize.Level1)
+HWTEST_F(AniDropEventTest, SubscribeFailureReturnsMotionErrorAndRollsBack, TestSize.Level1)
 {
-    const std::vector<std::pair<int32_t, int32_t>> errors {
-        {MOTION_OPERATION_FAILED, SUBSCRIBE_EXCEPTION},
-        {MOTION_SUBSCRIBE_EXCEPTION, SUBSCRIBE_EXCEPTION},
-        {SUBSCRIBE_EXCEPTION, SUBSCRIBE_EXCEPTION},
-        {DEVICE_EXCEPTION, DEVICE_EXCEPTION},
-        {MOTION_SERVICE_FAILED, SERVICE_EXCEPTION},
-        {NON_SYSTEM_APP_ERROR, SERVICE_EXCEPTION},
-        {MOTION_UNSUBSCRIBE_EXCEPTION, SERVICE_EXCEPTION},
-        {UNSUBSCRIBE_EXCEPTION, SERVICE_EXCEPTION},
+    const std::vector<int32_t> errors {
+        MOTION_OPERATION_FAILED,
+        MOTION_SUBSCRIBE_EXCEPTION,
+        DEVICE_EXCEPTION,
+        MOTION_SERVICE_FAILED,
+        NON_SYSTEM_APP_ERROR,
+        MOTION_UNSUBSCRIBE_EXCEPTION,
     };
     auto callback = RecordingCallback(received_);
     for (const auto &error : errors) {
-        SCOPED_TRACE(error.first);
-        MotionClient::GetInstance().subscribeResult = error.first;
-        EXPECT_EQ(Subscribe(callback), error.second);
+        SCOPED_TRACE(error);
+        MotionClient::GetInstance().subscribeResult = error;
+        EXPECT_EQ(Subscribe(callback), error);
         EXPECT_TRUE(received_.empty());
         Run([&]() {
             EXPECT_TRUE(subject_->events_.empty());
@@ -250,7 +248,7 @@ HWTEST_F(AniDropEventTest, FailedSubscriptionCanBeRetried, TestSize.Level1)
     auto callback = RecordingCallback(received_);
     auto &motion = MotionClient::GetInstance();
     motion.subscribeResult = MOTION_OPERATION_FAILED;
-    EXPECT_EQ(Subscribe(callback), SUBSCRIBE_EXCEPTION);
+    EXPECT_EQ(Subscribe(callback), MOTION_OPERATION_FAILED);
     motion.subscribeResult = 0;
     ASSERT_EQ(Subscribe(callback), 0);
     EXPECT_EQ(motion.subscribeCalls, EXPECTED_MOTION_CALL_COUNT);
@@ -363,26 +361,24 @@ HWTEST_F(AniDropEventTest, NewCallbackDoesNotReceivePreviousEvent, TestSize.Leve
     EXPECT_TRUE(other.empty());
 }
 
-HWTEST_F(AniDropEventTest, UnsubscribeFailureMapsErrorsAndInvalidatesLocalRecord, TestSize.Level1)
+HWTEST_F(AniDropEventTest, UnsubscribeFailureReturnsMotionErrorAndInvalidatesLocalRecord, TestSize.Level1)
 {
-    const std::vector<std::pair<int32_t, int32_t>> errors {
-        {MOTION_OPERATION_FAILED, UNSUBSCRIBE_EXCEPTION},
-        {MOTION_UNSUBSCRIBE_EXCEPTION, UNSUBSCRIBE_EXCEPTION},
-        {UNSUBSCRIBE_EXCEPTION, UNSUBSCRIBE_EXCEPTION},
-        {DEVICE_EXCEPTION, DEVICE_EXCEPTION},
-        {MOTION_SERVICE_FAILED, SERVICE_EXCEPTION},
-        {NON_SYSTEM_APP_ERROR, SERVICE_EXCEPTION},
-        {MOTION_SUBSCRIBE_EXCEPTION, SERVICE_EXCEPTION},
-        {SUBSCRIBE_EXCEPTION, SERVICE_EXCEPTION},
+    const std::vector<int32_t> errors {
+        MOTION_OPERATION_FAILED,
+        MOTION_UNSUBSCRIBE_EXCEPTION,
+        DEVICE_EXCEPTION,
+        MOTION_SERVICE_FAILED,
+        NON_SYSTEM_APP_ERROR,
+        MOTION_SUBSCRIBE_EXCEPTION,
     };
     auto callback = RecordingCallback(received_);
     for (const auto &error : errors) {
-        SCOPED_TRACE(error.first);
+        SCOPED_TRACE(error);
         auto &motion = MotionClient::GetInstance();
         motion.Reset();
         ASSERT_EQ(Subscribe(callback), 0);
-        motion.unsubscribeResult = error.first;
-        EXPECT_EQ(Unsubscribe(&callback), error.second);
+        motion.unsubscribeResult = error;
+        EXPECT_EQ(Unsubscribe(&callback), error);
         Run([&]() {
             EXPECT_TRUE(subject_->events_.empty());
             EXPECT_EQ(subject_->callbacks_.size(), 1u);
@@ -401,7 +397,7 @@ HWTEST_F(AniDropEventTest, NativeSubscriptionIsReusedAfterFailedUnsubscribe, Tes
     auto &motion = MotionClient::GetInstance();
     ASSERT_EQ(Subscribe(callback), 0);
     motion.unsubscribeResult = MOTION_OPERATION_FAILED;
-    EXPECT_EQ(Unsubscribe(&callback), UNSUBSCRIBE_EXCEPTION);
+    EXPECT_EQ(Unsubscribe(&callback), MOTION_OPERATION_FAILED);
     ASSERT_EQ(Subscribe(callback), 0);
     EXPECT_EQ(motion.subscribeCalls, 1);
     motion.unsubscribeResult = 0;
@@ -534,7 +530,7 @@ HWTEST_F(AniDropEventTest, FailedSubscribeDiscardsEventQueuedDuringIpc, TestSize
         MotionEvent event {DROP_TYPE, MOTION_STATUS_FREE_FALL_15_CM};
         nativeCallback->OnMotionChanged(event);
     };
-    EXPECT_EQ(Subscribe(callback), SUBSCRIBE_EXCEPTION);
+    EXPECT_EQ(Subscribe(callback), MOTION_OPERATION_FAILED);
     Drain();
     EXPECT_TRUE(received_.empty());
 }

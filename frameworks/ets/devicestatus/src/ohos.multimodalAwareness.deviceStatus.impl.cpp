@@ -50,13 +50,43 @@ constexpr int32_t EVENT_NO_INITIALIZE = -1;
 constexpr char DROP_DETECTION_NOT_SUPPORTED[] =
     "Capability not supported because the device doesnot support the drop detection";
 
-void ThrowDropDetectionError(int32_t code)
+#ifdef MOTION_ENABLE
+// Motion does not return 325xxxxx codes; those identify local DeviceStatus failures.
+constexpr int32_t MOTION_OPERATION_FAILED = -2;
+constexpr int32_t MOTION_SUBSCRIBE_EXCEPTION = 31500002;
+constexpr int32_t MOTION_UNSUBSCRIBE_EXCEPTION = 31500003;
+
+int32_t ConvertMotionErrorCode(int32_t ret, int32_t operationErrCode)
 {
-    if (code == DEVICE_EXCEPTION) {
-        ani_errorutils::ThrowError(code, DROP_DETECTION_NOT_SUPPORTED);
-        return;
+    if (ret == DEVICE_EXCEPTION) {
+        return DEVICE_EXCEPTION;
     }
-    ani_errorutils::ThrowDeviceStatusErr(code);
+    if (operationErrCode == SUBSCRIBE_EXCEPTION &&
+        (ret == MOTION_OPERATION_FAILED || ret == MOTION_SUBSCRIBE_EXCEPTION || ret == SUBSCRIBE_EXCEPTION)) {
+        return SUBSCRIBE_EXCEPTION;
+    }
+    if (operationErrCode == UNSUBSCRIBE_EXCEPTION &&
+        (ret == MOTION_OPERATION_FAILED || ret == MOTION_UNSUBSCRIBE_EXCEPTION || ret == UNSUBSCRIBE_EXCEPTION)) {
+        return UNSUBSCRIBE_EXCEPTION;
+    }
+    return SERVICE_EXCEPTION;
+}
+#endif // MOTION_ENABLE
+
+void ThrowDropDetectionError(int32_t code, const std::string &reason, const char *caller)
+{
+    std::string message;
+    if (code == DEVICE_EXCEPTION) {
+        message = DROP_DETECTION_NOT_SUPPORTED;
+    } else if (code == SUBSCRIBE_EXCEPTION) {
+        message = "Subscription failed. " + reason;
+    } else if (code == UNSUBSCRIBE_EXCEPTION) {
+        message = "Unsubscription failed. " + reason;
+    } else {
+        message = "Service exception. " + reason;
+    }
+    FI_HILOGE("in %{public}s, errCode:%{public}d, message:%{public}s", caller, code, message.c_str());
+    ani_errorutils::ThrowError(code, message.c_str());
 }
 
 bool CheckDeviceTypeForDropDetection()
@@ -260,7 +290,7 @@ void OnDropDetect(
 {
     FI_HILOGD("OnDropDetect enter");
     if (!CheckDeviceTypeForDropDetection()) {
-        ThrowDropDetectionError(DEVICE_EXCEPTION);
+        ThrowDropDetectionError(DEVICE_EXCEPTION, "", __func__);
         return;
     }
 #ifdef MOTION_ENABLE
@@ -268,17 +298,27 @@ void OnDropDetect(
     ::taihe::env_guard guard;
     if (guard.get_env() == nullptr) {
         FI_HILOGE("get_env failed");
-        ThrowDropDetectionError(SERVICE_EXCEPTION);
+        ThrowDropDetectionError(SERVICE_EXCEPTION,
+            "The ANI runtime environment needed for drop detection is unavailable.", __func__);
         return;
     }
     auto instance = AniMotionEvent::GetInstance();
     int32_t ret = instance->SubscribeCallback(MOTION_TYPE_DROP_DETECTION, f);
     if (ret != RET_OK) {
         FI_HILOGE("SubscribeCallback failed");
-        ThrowDropDetectionError(ret);
+        int32_t code = ret;
+        const char *reason = "The Motion service could not register the drop detection event listener.";
+        if (ret == SUBSCRIBE_EXCEPTION) {
+            reason = "The drop detection callback is already registered.";
+        } else if (ret == SERVICE_EXCEPTION) {
+            reason = "The ANI event runner or native drop detection callback could not be initialized.";
+        } else {
+            code = ConvertMotionErrorCode(ret, SUBSCRIBE_EXCEPTION);
+        }
+        ThrowDropDetectionError(code, reason, __func__);
     }
 #else
-    ThrowDropDetectionError(DEVICE_EXCEPTION);
+    ThrowDropDetectionError(DEVICE_EXCEPTION, "", __func__);
 #endif // MOTION_ENABLE
 }
 
@@ -286,14 +326,15 @@ void OffDropDetectInner(const DropDetectCallback *callback)
 {
     FI_HILOGD("OffDropDetect enter");
     if (!CheckDeviceTypeForDropDetection()) {
-        ThrowDropDetectionError(DEVICE_EXCEPTION);
+        ThrowDropDetectionError(DEVICE_EXCEPTION, "", __func__);
         return;
     }
 #ifdef MOTION_ENABLE
     FI_HILOGI("OffDropDetect Enter MOTION_ENABLE");
     ::taihe::env_guard guard;
     if (guard.get_env() == nullptr) {
-        ThrowDropDetectionError(SERVICE_EXCEPTION);
+        ThrowDropDetectionError(SERVICE_EXCEPTION,
+            "The ANI runtime environment needed for drop detection is unavailable.", __func__);
         return;
     }
     auto instance = AniMotionEvent::GetInstance();
@@ -301,10 +342,19 @@ void OffDropDetectInner(const DropDetectCallback *callback)
     int32_t ret = instance->UnSubscribeCallback(MOTION_TYPE_DROP_DETECTION, callback);
     if (ret != RET_OK) {
         FI_HILOGE("UnSubscribeCallback failed");
-        ThrowDropDetectionError(ret);
+        int32_t code = ret;
+        const char *reason = "The Motion service could not cancel the drop detection subscription.";
+        if (ret == UNSUBSCRIBE_EXCEPTION) {
+            reason = "No matching drop detection callback is registered.";
+        } else if (ret == SERVICE_EXCEPTION) {
+            reason = "The ANI runtime could not release the drop detection callback reference.";
+        } else {
+            code = ConvertMotionErrorCode(ret, UNSUBSCRIBE_EXCEPTION);
+        }
+        ThrowDropDetectionError(code, reason, __func__);
     }
 #else
-    ThrowDropDetectionError(DEVICE_EXCEPTION);
+    ThrowDropDetectionError(DEVICE_EXCEPTION, "", __func__);
 #endif // MOTION_ENABLE
 }
 

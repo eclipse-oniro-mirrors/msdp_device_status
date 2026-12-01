@@ -16,6 +16,7 @@
 #include "drop_event_napi.h"
 
 #include <map>
+#include <optional>
 #include <string>
 
 #include "devicestatus_define.h"
@@ -39,15 +40,19 @@ namespace {
 constexpr uint8_t ARG_0 = 0;
 constexpr uint8_t ARG_1 = 1;
 
-void ThrowDropDetectionError(napi_env env, int32_t code, const std::string &message)
+void ThrowDropDetectionError(napi_env env, int32_t code, const std::string &reason,
+    const char *caller)
 {
-    if (code != DeviceStatusV1::DEVICE_EXCEPTION && code != DeviceStatusV1::PARAM_EXCEPTION) {
-        DeviceStatusV1::ThrowDeviceStatusErr(env, code, message);
-        return;
+    std::string errorMessage;
+    if (code == DeviceStatusV1::DEVICE_EXCEPTION) {
+        errorMessage = DropDetectionError::NOT_SUPPORTED;
+    } else if (code == DeviceStatusV1::PARAM_EXCEPTION) {
+        errorMessage = DropDetectionError::PARAMETER_PREFIX + reason;
+    } else {
+        const std::string what = DeviceStatusV1::GetDeviceStatusErrMsg(code).value_or("Drop detection failed.");
+        errorMessage = what + " " + reason;
     }
-    FI_HILOGE("printMsg:%{public}s, errCode:%{public}d", message.c_str(), code);
-    const std::string errorMessage = (code == DeviceStatusV1::DEVICE_EXCEPTION ?
-        DropDetectionError::NOT_SUPPORTED : DropDetectionError::PARAMETER_PREFIX + message);
+    FI_HILOGE("in %{public}s, errCode:%{public}d, message:%{public}s", caller, code, errorMessage.c_str());
     napi_value error = DeviceStatusV1::CreateDeviceStatusNapiError(env, code, errorMessage);
     napi_throw(env, error);
 }
@@ -108,10 +113,11 @@ int32_t ConvertMotionErrorCode(int32_t ret, int32_t operationErrCode)
     return DeviceStatusV1::SERVICE_EXCEPTION;
 }
 
-void ThrowMotionError(napi_env env, int32_t ret, int32_t operationErrCode, const char *message)
+void ThrowMotionError(napi_env env, int32_t ret, int32_t operationErrCode, const char *message,
+    const char *caller)
 {
     int32_t code = ConvertMotionErrorCode(ret, operationErrCode);
-    ThrowDropDetectionError(env, code, message);
+    ThrowDropDetectionError(env, code, message, caller);
 }
 
 #endif // MOTION_ENABLE
@@ -122,7 +128,7 @@ napi_value DeviceStatusMotionEventNapi::OnDropDetect(napi_env env, napi_callback
 {
     FI_HILOGD("Enter");
     if (!CheckDeviceTypeForDropDetection()) {
-        ThrowDropDetectionError(env, DeviceStatusV1::DEVICE_EXCEPTION, "Device not support");
+        ThrowDropDetectionError(env, DeviceStatusV1::DEVICE_EXCEPTION, "Device not support", __func__);
         return nullptr;
     }
     size_t argc = ARG_0;
@@ -135,12 +141,14 @@ napi_value DeviceStatusMotionEventNapi::OnDropDetect(napi_env env, napi_callback
     auto instance = GetOrCreateInstance(env);
     if (instance == nullptr) {
         ThrowDropDetectionError(env, DeviceStatusV1::SERVICE_EXCEPTION,
-            "Failed to get DeviceStatusMotionEventNapi instance");
+            "The NAPI environment cleanup hook could not be registered.", __func__);
         return nullptr;
     }
     int32_t addRet = instance->AddCallbackEx(callback);
     if (addRet != RET_OK) {
-        ThrowDropDetectionError(env, addRet, "AddCallback failed");
+        ThrowDropDetectionError(env, addRet, (addRet == DeviceStatusV1::SUBSCRIBE_EXCEPTION ?
+            "The drop detection callback is already registered." :
+            "The NAPI runtime could not read or retain the drop detection callback reference."), __func__);
         return nullptr;
     }
     int32_t subscribeRet = instance->SubscribeToService();
@@ -150,13 +158,14 @@ napi_value DeviceStatusMotionEventNapi::OnDropDetect(napi_env env, napi_callback
         if (instance->RemoveCallback(callback) != RET_OK) {
             FI_HILOGE("Failed to roll back callback after subscription failed");
         }
-        ThrowDropDetectionError(env, subscribeRet, "Subscribe failed");
+        ThrowDropDetectionError(env, subscribeRet,
+            "The Motion service could not register the drop detection event listener.", __func__);
         return nullptr;
     }
     napi_get_undefined(env, &result);
     return result;
 #else
-    ThrowDropDetectionError(env, DeviceStatusV1::DEVICE_EXCEPTION, "Device not support");
+    ThrowDropDetectionError(env, DeviceStatusV1::DEVICE_EXCEPTION, "Device not support", __func__);
     return result;
 #endif // MOTION_ENABLE
 }
@@ -165,7 +174,7 @@ napi_value DeviceStatusMotionEventNapi::OffDropDetect(napi_env env, napi_callbac
 {
     FI_HILOGD("Enter");
     if (!CheckDeviceTypeForDropDetection()) {
-        ThrowDropDetectionError(env, DeviceStatusV1::DEVICE_EXCEPTION, "Device not support");
+        ThrowDropDetectionError(env, DeviceStatusV1::DEVICE_EXCEPTION, "Device not support", __func__);
         return nullptr;
     }
     size_t argc = ARG_0;
@@ -178,27 +187,31 @@ napi_value DeviceStatusMotionEventNapi::OffDropDetect(napi_env env, napi_callbac
     auto instance = GetInstance(env);
     if (instance == nullptr) {
         ThrowDropDetectionError(env, DeviceStatusV1::UNSUBSCRIBE_EXCEPTION,
-            "DeviceStatusMotionEventNapi instance is nullptr");
+            "No drop detection subscription was found in the current environment.", __func__);
         return nullptr;
     }
     int32_t removeRet = (argc == ARG_0 ? instance->RemoveAllCallback() :
         instance->RemoveCallback(callback));
     if (removeRet != RET_OK) {
-        ThrowDropDetectionError(env, removeRet, "RemoveCallback failed");
+        ThrowDropDetectionError(env, removeRet, (removeRet == DeviceStatusV1::UNSUBSCRIBE_EXCEPTION ?
+            "No matching drop detection callback is registered." :
+            (argc == ARG_0 ? "The NAPI runtime could not release one or more drop detection callback references." :
+            "The NAPI runtime could not read or release the specified drop detection callback reference.")), __func__);
         return nullptr;
     }
     if (!instance->HasCallbacks()) {
         int32_t ret = instance->UnsubscribeFromService();
         if (ret != RET_OK) {
             FI_HILOGE("UnsubscribeCallback failed, ret:%{public}d", ret);
-            ThrowMotionError(env, ret, DeviceStatusV1::UNSUBSCRIBE_EXCEPTION, "Unsubscribe failed");
+            ThrowMotionError(env, ret, DeviceStatusV1::UNSUBSCRIBE_EXCEPTION,
+                "The Motion service could not cancel the drop detection subscription.", __func__);
             return nullptr;
         }
     }
     napi_get_undefined(env, &result);
     return result;
 #else
-    ThrowDropDetectionError(env, DeviceStatusV1::DEVICE_EXCEPTION, "Device not support");
+    ThrowDropDetectionError(env, DeviceStatusV1::DEVICE_EXCEPTION, "Device not support", __func__);
     return result;
 #endif // MOTION_ENABLE
 }
@@ -556,7 +569,9 @@ bool DeviceStatusMotionEventNapi::ValidateDropDetectArgs(napi_env env, napi_call
     argc = ARG_1;
     if (napi_get_cb_info(env, info, &argc, &callback, nullptr, nullptr) != napi_ok) {
         FI_HILOGE("napi_get_cb_info failed");
-        ThrowDropDetectionError(env, DeviceStatusV1::SERVICE_EXCEPTION, "napi_get_cb_info failed");
+        ThrowDropDetectionError(env, DeviceStatusV1::SERVICE_EXCEPTION, (callbackRequired ?
+            "The NAPI runtime could not read the onDropDetect arguments." :
+            "The NAPI runtime could not read the offDropDetect arguments."), __func__);
         return false;
     }
     if (argc > ARG_1 || (callbackRequired && argc != ARG_1)) {
@@ -564,7 +579,7 @@ bool DeviceStatusMotionEventNapi::ValidateDropDetectArgs(napi_env env, napi_call
         FI_HILOGE("Incorrect parameter count. Expected: %{public}s, Actual: %{public}zu",
             expectedCount.c_str(), argc);
         ThrowDropDetectionError(env, DeviceStatusV1::PARAM_EXCEPTION,
-            DropDetectionError::ParameterCount(expectedCount, argc));
+            DropDetectionError::ParameterCount(expectedCount, argc), __func__);
         return false;
     }
     if (argc == ARG_0) {
@@ -573,7 +588,8 @@ bool DeviceStatusMotionEventNapi::ValidateDropDetectArgs(napi_env env, napi_call
     napi_valuetype valueType = napi_undefined;
     if (napi_typeof(env, callback, &valueType) != napi_ok) {
         FI_HILOGE("Error while checking argument type");
-        ThrowDropDetectionError(env, DeviceStatusV1::SERVICE_EXCEPTION, "napi_typeof failed");
+        ThrowDropDetectionError(env, DeviceStatusV1::SERVICE_EXCEPTION,
+            "The NAPI runtime could not determine the drop detection callback parameter type.", __func__);
         return false;
     }
     if (!callbackRequired && valueType == napi_undefined) {
@@ -583,14 +599,14 @@ bool DeviceStatusMotionEventNapi::ValidateDropDetectArgs(napi_env env, napi_call
     if (callbackRequired && (valueType == napi_null || valueType == napi_undefined)) {
         FI_HILOGE("Callback is null or undefined");
         ThrowDropDetectionError(env, DeviceStatusV1::PARAM_EXCEPTION,
-            DropDetectionError::CALLBACK_REQUIRED);
+            DropDetectionError::CALLBACK_REQUIRED, __func__);
         return false;
     }
     if (valueType != napi_function) {
         const char *actualType = GetNapiTypeName(valueType);
         FI_HILOGE("Callback type mismatch, expected:function, actual: %{public}s", actualType);
         ThrowDropDetectionError(env, DeviceStatusV1::PARAM_EXCEPTION,
-            DropDetectionError::CallbackType("function", actualType));
+            DropDetectionError::CallbackType("function", actualType), __func__);
         return false;
     }
     return true;
