@@ -37,9 +37,9 @@ namespace Msdp {
 namespace DeviceStatus {
 namespace BehaviorAwareness {
 namespace {
-constexpr size_t ARG_0 = 0;
+[[maybe_unused]] constexpr size_t ARG_0 = 0;
 constexpr size_t ARG_1 = 1;
-constexpr size_t ARG_2 = 2;
+[[maybe_unused]] constexpr size_t ARG_2 = 2;
 constexpr int32_t FEEDBACK_ACCEPT = 0;
 constexpr int32_t FEEDBACK_IGNORE = 1;
 constexpr int32_t FEEDBACK_REJECT = 2;
@@ -79,7 +79,7 @@ bool CheckDeviceType()
 
 bool IsMatchTypeImpl(napi_env env, napi_value value, napi_valuetype type);
 
-void ClearAllCallbacks(napi_env env)
+[[maybe_unused]] void ClearAllCallbacks(napi_env env)
 {
     std::lock_guard<std::mutex> lk(g_mtx);
     for (auto &item : g_callbacks) {
@@ -91,7 +91,8 @@ void ClearAllCallbacks(napi_env env)
     g_callbacks.clear();
 }
 
-sptr<BehaviorAwarenessNapiCallback> FindOrCreateCallbackStub(napi_env env, const std::string &key, bool &isNewStub)
+[[maybe_unused]] sptr<BehaviorAwarenessNapiCallback> FindOrCreateCallbackStub(napi_env env, const std::string &key,
+    bool &isNewStub)
 {
     std::lock_guard<std::mutex> lk(g_mtx);
     auto iter = g_callbacks.find(key);
@@ -106,7 +107,8 @@ sptr<BehaviorAwarenessNapiCallback> FindOrCreateCallbackStub(napi_env env, const
     return stub;
 }
 
-void SwapCallbackRef(napi_env env, const sptr<BehaviorAwarenessNapiCallback> &stub, napi_ref newRef)
+[[maybe_unused]] void SwapCallbackRef(napi_env env, const sptr<BehaviorAwarenessNapiCallback> &stub,
+    napi_ref newRef)
 {
     std::lock_guard<std::mutex> lk(g_mtx);
     if (stub->callbackRef_ != nullptr) {
@@ -115,7 +117,7 @@ void SwapCallbackRef(napi_env env, const sptr<BehaviorAwarenessNapiCallback> &st
     stub->callbackRef_ = newRef;
 }
 
-std::vector<std::pair<std::string, sptr<BehaviorAwarenessNapiCallback>>> CollectMatchingCallbacks(
+[[maybe_unused]] std::vector<std::pair<std::string, sptr<BehaviorAwarenessNapiCallback>>> CollectMatchingCallbacks(
     napi_env env, napi_value userCb)
 {
     std::vector<std::pair<std::string, sptr<BehaviorAwarenessNapiCallback>>> matches;
@@ -136,7 +138,7 @@ std::vector<std::pair<std::string, sptr<BehaviorAwarenessNapiCallback>>> Collect
     return matches;
 }
 
-void EraseMatchingCallbacks(napi_env env,
+[[maybe_unused]] void EraseMatchingCallbacks(napi_env env,
     const std::vector<std::pair<std::string, sptr<BehaviorAwarenessNapiCallback>>> &matches)
 {
     std::lock_guard<std::mutex> lk(g_mtx);
@@ -163,7 +165,7 @@ void RejectPromise(napi_env env, napi_deferred deferred, int32_t errCode, const 
     napi_reject_deferred(env, deferred, error);
 }
 
-napi_value ResolvePromise(napi_env env, napi_deferred deferred, napi_value promise)
+[[maybe_unused]] napi_value ResolvePromise(napi_env env, napi_deferred deferred, napi_value promise)
 {
     napi_value undefined = nullptr;
     napi_get_undefined(env, &undefined);
@@ -609,6 +611,21 @@ bool CheckAccess(napi_env env, napi_deferred deferred, const char *apiName)
 
 napi_value BehaviorAwarenessNapi::OnPerception(napi_env env, napi_callback_info info)
 {
+#if !defined(DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE) || defined(DEVICE_STATUS_PHONE_STANDARD_LITE)
+    (void)info;
+    FI_HILOGE("OnPerception: behavior awareness is not enabled");
+    napi_deferred deferred = nullptr;
+    napi_value promise = CreatePromise(env, &deferred);
+    RejectPromise(env, deferred, DEVICE_NOT_SUPPORT, "device not support");
+    return promise;
+#else
+    return OnPerceptionImpl(env, info);
+#endif
+}
+
+#ifdef DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
+napi_value BehaviorAwarenessNapi::OnPerceptionImpl(napi_env env, napi_callback_info info)
+{
     FI_HILOGI("OnPerception: enter");
     napi_deferred deferred = nullptr;
     napi_value promise = CreatePromise(env, &deferred);
@@ -656,8 +673,24 @@ napi_value BehaviorAwarenessNapi::OnPerception(napi_env env, napi_callback_info 
     FI_HILOGI("OnPerception: success, key:%{public}s, isNew:%{public}d", key.c_str(), isNewStub);
     return ResolvePromise(env, deferred, promise);
 }
+#endif // DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
 
 napi_value BehaviorAwarenessNapi::OffPerception(napi_env env, napi_callback_info info)
+{
+#if !defined(DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE) || defined(DEVICE_STATUS_PHONE_STANDARD_LITE)
+    (void)info;
+    FI_HILOGE("OffPerception: behavior awareness is not enabled");
+    napi_deferred deferred = nullptr;
+    napi_value promise = CreatePromise(env, &deferred);
+    RejectPromise(env, deferred, DEVICE_NOT_SUPPORT, "device not support");
+    return promise;
+#else
+    return OffPerceptionImpl(env, info);
+#endif
+}
+
+#ifdef DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
+napi_value BehaviorAwarenessNapi::OffPerceptionImpl(napi_env env, napi_callback_info info)
 {
     FI_HILOGI("OffPerception: enter");
     napi_deferred deferred = nullptr;
@@ -705,8 +738,24 @@ napi_value BehaviorAwarenessNapi::OffPerception(napi_env env, napi_callback_info
     FI_HILOGI("OffPerception: success");
     return ResolvePromise(env, deferred, promise);
 }
+#endif // DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
 
 napi_value BehaviorAwarenessNapi::SubmitFeedback(napi_env env, napi_callback_info info)
+{
+#if !defined(DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE) || defined(DEVICE_STATUS_PHONE_STANDARD_LITE)
+    (void)info;
+    FI_HILOGE("SubmitFeedback: behavior awareness is not enabled");
+    napi_deferred deferred = nullptr;
+    napi_value promise = CreatePromise(env, &deferred);
+    RejectPromise(env, deferred, DEVICE_NOT_SUPPORT, "device not support");
+    return promise;
+#else
+    return SubmitFeedbackImpl(env, info);
+#endif
+}
+
+#ifdef DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
+napi_value BehaviorAwarenessNapi::SubmitFeedbackImpl(napi_env env, napi_callback_info info)
 {
     FI_HILOGI("SubmitFeedback: enter");
     napi_deferred deferred = nullptr;
@@ -734,6 +783,7 @@ napi_value BehaviorAwarenessNapi::SubmitFeedback(napi_env env, napi_callback_inf
     FI_HILOGI("SubmitFeedback: success");
     return ResolvePromise(env, deferred, promise);
 }
+#endif // DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
 
 EXTERN_C_START
 static napi_value BehaviorAwarenessNapiInit(napi_env env, napi_value exports)

@@ -24,6 +24,10 @@
 #undef LOG_TAG
 #define LOG_TAG "BehaviorAwarenessManager"
 
+#ifdef DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
+// The manager is internal plumbing only reachable from the enabled branch of
+// the public APIs; IntentionClient perception methods are compiled out
+// otherwise, so the whole implementation follows the same flag.
 namespace OHOS {
 namespace Msdp {
 namespace DeviceStatus {
@@ -158,3 +162,4 @@ void BehaviorAwarenessManager::ReSubscribe()
 } // namespace DeviceStatus
 } // namespace Msdp
 } // namespace OHOS
+#endif // DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE

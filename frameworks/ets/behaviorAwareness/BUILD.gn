@@ -68,17 +68,11 @@ taihe_shared_library("behaviorAwareness_ani") {
     "include",
     "${device_status_utils_path}/include",
     "${device_status_interfaces_path}/innerkits/include",
-    "${device_status_intention_path}/prototype/include",
-    "${device_status_intention_path}/ipc/tunnel/include",
-    "${device_status_intention_path}/behavior_awareness/server/include",
-    "${device_status_intention_path}/ipc/sequenceable_types/include",
     "${taihe_generated_file_path}/include",
     "${target_out_dir}/behaviorAwareness_ani_action/taihe_repo/taihe/include",
-    "${root_out_dir}/gen/base/msdp/device_status/intention/ipc/tunnel",
   ]
   sources += [
     "src/ani_constructor.cpp",
-    "src/behavior_awareness_manager.cpp",
     "src/behavior_awareness_callback_taihe.cpp",
     "src/ohos.multimodalAwareness.behaviorAwareness.impl.cpp",
   ]
@@ -86,30 +80,27 @@ taihe_shared_library("behaviorAwareness_ani") {
     ":run_taihe",
     "${device_status_interfaces_path}/innerkits:devicestatus_client",
     "${device_status_utils_path}:devicestatus_util",
-    "${device_status_intention_path}/behavior_awareness/server:behavior_awareness_server",
-    "${device_status_intention_path}/ipc/tunnel:intention_client",
   ]
   external_deps = [
     "access_token:libaccesstoken_sdk",
     "c_utils:utils",
     "init:libbegetutil",
-    "graphic_2d:librender_service_base",
-    "graphic_2d:librender_service_client",
     "hilog:libhilog",
-    "image_framework:image_native",
     "ipc:ipc_single",
-    "samgr:samgr_proxy",
   ]
 
-  defines = [ "DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE" ]
+  defines = []
+  if (device_status_phone_standard_lite) {
+    defines += [ "DEVICE_STATUS_PHONE_STANDARD_LITE" ]
+  }
+  if (device_status_behavior_awareness_enable) {
+    defines += [ "DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE" ]
+  }
 }
 
 group("behaviorAwareness_module") {
-  deps = []
-  if (device_status_behavior_awareness_enable) {
-    deps = [
-      ":behaviorAwareness_etc",
-      ":behaviorAwareness_ani",
-    ]
-  }
+  deps = [
+    ":behaviorAwareness_etc",
+    ":behaviorAwareness_ani",
+  ]
 }
