@@ -111,10 +111,8 @@ ohos_unittest("BehaviorAwarenessManagerTest") {
   module_out_path = module_output_path
   include_dirs = [
     "mock",
-    "${device_status_root_path}/frameworks/ets/behaviorAwareness/include",
-    "${device_status_root_path}/frameworks/ets/behaviorAwareness/src",
-    "${device_status_root_path}/intention/behavior_awareness/server/include",
     "${device_status_root_path}/interfaces/innerkits/include",
+    "${device_status_root_path}/intention/behavior_awareness/server/include",
     "${device_status_root_path}/intention/prototype/include",
     "${device_status_root_path}/intention/ipc/tunnel/include",
     "${device_status_root_path}/intention/ipc/sequenceable_types/include",
@@ -124,8 +122,8 @@ ohos_unittest("BehaviorAwarenessManagerTest") {
     "${root_out_dir}/gen/base/msdp/device_status/intention/ipc/tunnel",
   ]
   sources = [
-    "${device_status_root_path}/frameworks/ets/behaviorAwareness/src/behavior_awareness_manager.cpp",
     "src/behavior_awareness_manager_test.cpp",
+    "${device_status_root_path}/frameworks/native/src/behavior_awareness_manager.cpp",
   ]
 
   configs = [
@@ -160,7 +158,6 @@ ohos_unittest("BehaviorAwarenessManagerTest") {
     "${device_status_root_path}/intention/ipc/sequenceable_types/include",
     "${device_status_root_path}/interfaces/innerkits/interaction/include",
     "${device_status_root_path}/interfaces/innerkits/car_awareness/include",
-    "${device_status_root_path}/frameworks/ets/behaviorAwareness/src",
   ]
 
   defines = [ "DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE" ]
@@ -341,13 +338,16 @@ ohos_unittest("BehaviorAwarenessFeedbackConcurrentTest") {
 
 group("unittest") {
   testonly = true
-  deps = [
-    ":BehaviorAwarenessCallbackTest",
-    ":BehaviorAwarenessIntegrationTest",
-    ":BehaviorAwarenessManagerTest",
-    ":BehaviorAwarenessSequenceableTest",
-    ":BehaviorAwarenessServerTest",
-    ":BehaviorAwarenessFeedbackConcurrentTest",
-    ":BehaviorAwarenessFeedbackStoreTest",
-  ]
+  deps = []
+  if (device_status_behavior_awareness_enable) {
+    deps += [
+      ":BehaviorAwarenessServerTest",
+      ":BehaviorAwarenessIntegrationTest",
+      ":BehaviorAwarenessManagerTest",
+      ":BehaviorAwarenessCallbackTest",
+      ":BehaviorAwarenessSequenceableTest",
+      ":BehaviorAwarenessFeedbackConcurrentTest",
+      ":BehaviorAwarenessFeedbackStoreTest",
+    ]
+  }
 }

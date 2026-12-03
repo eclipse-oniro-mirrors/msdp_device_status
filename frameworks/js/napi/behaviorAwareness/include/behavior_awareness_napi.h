@@ -54,6 +54,9 @@ public:
     static napi_value ConstructPerceptionEvent(napi_env env, const PerceptionEventData &event);
 
 private:
+    static napi_value OnPerceptionImpl(napi_env env, napi_callback_info info);
+    static napi_value OffPerceptionImpl(napi_env env, napi_callback_info info);
+    static napi_value SubmitFeedbackImpl(napi_env env, napi_callback_info info);
     static bool IsMatchType(napi_env env, napi_value value, napi_valuetype type);
     static bool GetSubscribeOptions(napi_env env, napi_value jsOptions, SubscribeOptions &options);
     static bool GetFeedbackData(napi_env env, napi_value jsFeedback, FeedbackData &feedback);

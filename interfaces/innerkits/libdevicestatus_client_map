@@ -127,11 +127,10 @@
             "VTT for OHOS::Msdp::DeviceStatus::BehaviorAwareness::BehaviorAwarenessCallbackStub";
             "OHOS::Msdp::DeviceStatus::BehaviorAwareness::BehaviorAwarenessCallbackStub::OnRemoteRequest(unsigned int, OHOS::MessageParcel&, OHOS::MessageParcel&, OHOS::MessageOption&)";
 
-            "OHOS::Msdp::DeviceStatus::IntentionClient::GetInstance()";
-            "OHOS::Msdp::DeviceStatus::IntentionClient::SubscribePerception(OHOS::Msdp::DeviceStatus::BehaviorAwareness::SubscribeOptions const&, OHOS::sptr<OHOS::Msdp::DeviceStatus::BehaviorAwareness::IRemoteBehaviorAwarenessCallback> const&)";
-            "OHOS::Msdp::DeviceStatus::IntentionClient::UnsubscribePerception(OHOS::sptr<OHOS::Msdp::DeviceStatus::BehaviorAwareness::IRemoteBehaviorAwarenessCallback> const&)";
-            "OHOS::Msdp::DeviceStatus::IntentionClient::SubmitFeedback(OHOS::Msdp::DeviceStatus::BehaviorAwareness::FeedbackData const&)";
-            "OHOS::Msdp::DeviceStatus::IntentionClient::SetSaReviveCallback(std::__h::function<void ()>)";
+            "OHOS::Msdp::DeviceStatus::BehaviorAwareness::BehaviorAwarenessManager::GetInstance()";
+            "OHOS::Msdp::DeviceStatus::BehaviorAwareness::BehaviorAwarenessManager::SubscribePerception(OHOS::Msdp::DeviceStatus::BehaviorAwareness::SubscribeOptions const&, OHOS::sptr<OHOS::Msdp::DeviceStatus::BehaviorAwareness::IRemoteBehaviorAwarenessCallback> const&)";
+            "OHOS::Msdp::DeviceStatus::BehaviorAwareness::BehaviorAwarenessManager::UnsubscribePerception(OHOS::sptr<OHOS::Msdp::DeviceStatus::BehaviorAwareness::IRemoteBehaviorAwarenessCallback> const&)";
+            "OHOS::Msdp::DeviceStatus::BehaviorAwareness::BehaviorAwarenessManager::SubmitFeedback(OHOS::Msdp::DeviceStatus::BehaviorAwareness::FeedbackData const&)";
         };
     local:
         *;

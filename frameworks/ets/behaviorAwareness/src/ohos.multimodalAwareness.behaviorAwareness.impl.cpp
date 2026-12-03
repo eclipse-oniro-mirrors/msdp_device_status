@@ -84,8 +84,8 @@ static int32_t ConvertPatternType(const std::string &ptStr)
     return -1;
 }
 
-static bool ParsePatternTypes(const ohos::multimodalAwareness::behaviorAwareness::SubscribeInfo &info,
-    BA::SubscribeOptions &nativeOptions)
+[[maybe_unused]] static bool ParsePatternTypes(
+    const ohos::multimodalAwareness::behaviorAwareness::SubscribeInfo &info, BA::SubscribeOptions &nativeOptions)
 {
     if (!info.patternTypes.has_value()) {
         return true;
@@ -113,7 +113,9 @@ static bool ParsePatternTypes(const ohos::multimodalAwareness::behaviorAwareness
     return true;
 }
 
-void OnPerception(ohos::multimodalAwareness::behaviorAwareness::SubscribeInfo info,
+#ifdef DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
+[[maybe_unused]] static void OnPerceptionImpl(
+    ohos::multimodalAwareness::behaviorAwareness::SubscribeInfo info,
     callback_view<void(ohos::multimodalAwareness::behaviorAwareness::PerceptionEvent const &)> callback)
 {
     FI_HILOGI("OnPerception: onPerception entry");
@@ -157,8 +159,23 @@ void OnPerception(ohos::multimodalAwareness::behaviorAwareness::SubscribeInfo in
     }
     FI_HILOGI("OnPerception: success, key:%{public}s", key.c_str());
 }
+#endif // DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
 
-std::vector<std::pair<std::string, sptr<BehaviorAwarenessCallbackTaihe>>> CollectMatchingTaihe(
+void OnPerception(ohos::multimodalAwareness::behaviorAwareness::SubscribeInfo info,
+    callback_view<void(ohos::multimodalAwareness::behaviorAwareness::PerceptionEvent const &)> callback)
+{
+#if !defined(DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE) || defined(DEVICE_STATUS_PHONE_STANDARD_LITE)
+    (void)info;
+    (void)callback;
+    FI_HILOGE("OnPerception: behavior awareness is not enabled");
+    ThrowBehaviorAwarenessErr(BA::DEVICE_NOT_SUPPORT, "device not support");
+    return;
+#else
+    OnPerceptionImpl(info, callback);
+#endif
+}
+
+[[maybe_unused]] std::vector<std::pair<std::string, sptr<BehaviorAwarenessCallbackTaihe>>> CollectMatchingTaihe(
     const taihe::callback_view<void(ohos::multimodalAwareness::behaviorAwareness::PerceptionEvent const &)> &userCb)
 {
     std::vector<std::pair<std::string, sptr<BehaviorAwarenessCallbackTaihe>>> matches;
@@ -171,7 +188,8 @@ std::vector<std::pair<std::string, sptr<BehaviorAwarenessCallbackTaihe>>> Collec
     return matches;
 }
 
-void OffPerception(
+#ifdef DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
+[[maybe_unused]] static void OffPerceptionImpl(
     optional_view<callback<void(ohos::multimodalAwareness::behaviorAwareness::PerceptionEvent const &)>> callback)
 {
     FI_HILOGI("OffPerception: offPerception entry");
@@ -221,8 +239,24 @@ void OffPerception(
     }
     FI_HILOGI("OffPerception: removed %{public}zu subscription(s)", matches.size());
 }
+#endif // DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
 
-void SubmitFeedback(ohos::multimodalAwareness::behaviorAwareness::FeedbackData feedback)
+void OffPerception(
+    optional_view<callback<void(ohos::multimodalAwareness::behaviorAwareness::PerceptionEvent const &)>> callback)
+{
+#if !defined(DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE) || defined(DEVICE_STATUS_PHONE_STANDARD_LITE)
+    (void)callback;
+    FI_HILOGE("OffPerception: behavior awareness is not enabled");
+    ThrowBehaviorAwarenessErr(BA::DEVICE_NOT_SUPPORT, "device not support");
+    return;
+#else
+    OffPerceptionImpl(callback);
+#endif
+}
+
+#ifdef DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
+[[maybe_unused]] static void SubmitFeedbackImpl(
+    ohos::multimodalAwareness::behaviorAwareness::FeedbackData feedback)
 {
     FI_HILOGI("SubmitFeedback: submitFeedback entry");
     if (!CheckCallerIsSystemApp()) {
@@ -244,6 +278,19 @@ void SubmitFeedback(ohos::multimodalAwareness::behaviorAwareness::FeedbackData f
     if (errNum != RET_OK) {
         ThrowBehaviorAwarenessErr(errNum, "submitFeedback failed");
     }
+}
+#endif // DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE
+
+void SubmitFeedback(ohos::multimodalAwareness::behaviorAwareness::FeedbackData feedback)
+{
+#if !defined(DEVICE_STATUS_BEHAVIOR_AWARENESS_ENABLE) || defined(DEVICE_STATUS_PHONE_STANDARD_LITE)
+    (void)feedback;
+    FI_HILOGE("SubmitFeedback: behavior awareness is not enabled");
+    ThrowBehaviorAwarenessErr(BA::DEVICE_NOT_SUPPORT, "device not support");
+    return;
+#else
+    SubmitFeedbackImpl(feedback);
+#endif
 }
 } // namespace ANI::MultimodalAwareness
 
