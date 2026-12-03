@@ -170,35 +170,40 @@ int32_t CarAwarenessServer::CheckSubPermissionByType(const CallingContext &conte
 
 void CarAwarenessServer::OnResultFromAlgo(const std::string &featureName, const std::string &result)
 {
-    std::lock_guard<std::mutex> lock(callbackMtx_);
-
-    // 对条件触发特性：更新缓存结果
-    if (CONDITIONAL_FEATURES.count(featureName) != 0) {
-        algoResultCache_[featureName] = result;
-    }
-
-    auto cbIt = callbacks_.find(featureName);
-    if (cbIt == callbacks_.end()) {
-        FI_HILOGW("No callback found for featureName:%{public}s", featureName.c_str());
-        return;
-    }
-    auto callbacks = cbIt->second;
-
-    auto it = FEATURE_NAME_TO_TYPE.find(featureName);
-    if (it == FEATURE_NAME_TO_TYPE.end()) {
-        FI_HILOGE("unknown feature name: %{public}s", featureName.c_str());
-        return;
-    }
-
-    CarAwarenessEvent event;
-    event.type = it->second;
-    event.eventData = result;
-
     if (eventHandler_ == nullptr) {
         FI_HILOGE("event handler is null");
         return;
     }
-    eventHandler_->PostTask([callbacks, result, event] {
+
+    eventHandler_->PostTask([this, featureName, result] {
+        std::vector<CarAwarenessClientInfo> callbacks;
+        int32_t type = 0;
+        {
+            std::lock_guard<std::mutex> lock(callbackMtx_);
+
+            // 对条件触发特性：更新缓存结果
+            if (CONDITIONAL_FEATURES.count(featureName) != 0) {
+                algoResultCache_[featureName] = result;
+            }
+
+            auto cbIt = callbacks_.find(featureName);
+            if (cbIt == callbacks_.end()) {
+                FI_HILOGW("No callback found for featureName:%{public}s", featureName.c_str());
+                return;
+            }
+            callbacks = cbIt->second;
+
+            auto it = FEATURE_NAME_TO_TYPE.find(featureName);
+            if (it == FEATURE_NAME_TO_TYPE.end()) {
+                FI_HILOGE("unknown feature name: %{public}s", featureName.c_str());
+                return;
+            }
+            type = it->second;
+        }
+
+        CarAwarenessEvent event;
+        event.type = type;
+        event.eventData = result;
         for (auto const &clientInfo : callbacks) {
             clientInfo.cb->OnAwarenessEvent(event);
         }
@@ -212,8 +217,7 @@ int32_t CarAwarenessServer::AddClientToCallbacks(const std::string &featureName,
     // 理论上一个pid只能对一个type的特性做一个订阅，如果重复了，不允许订阅
     for (auto &clientInfo : callbacks) {
         if (clientInfo.pid == info.pid) {  // pid 相同
-            FI_HILOGW("duplicate subscribe ignored, featureName:%{public}s", featureName.c_str());
-            return RET_ERR;
+            FI_HILOGW("duplicate subscribe, featureName:%{public}s", featureName.c_str());
         }
     }
     if (!AddDeathRecipient(info.cb)) {
