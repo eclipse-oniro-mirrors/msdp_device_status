@@ -33,26 +33,7 @@ namespace Msdp {
 namespace DeviceStatusV1 {
 #ifdef MOTION_ENABLE
 namespace {
-constexpr int32_t MOTION_OPERATION_FAILED = -2;
-constexpr int32_t MOTION_SUBSCRIBE_EXCEPTION = 31500002;
-constexpr int32_t MOTION_UNSUBSCRIBE_EXCEPTION = 31500003;
 auto &g_motionClient = MotionClient::GetInstance();
-
-int32_t ConvertMotionErrorCode(int32_t ret, int32_t operationErrCode)
-{
-    if (ret == DEVICE_EXCEPTION) {
-        return DEVICE_EXCEPTION;
-    }
-    if (operationErrCode == SUBSCRIBE_EXCEPTION &&
-        (ret == MOTION_OPERATION_FAILED || ret == MOTION_SUBSCRIBE_EXCEPTION || ret == SUBSCRIBE_EXCEPTION)) {
-        return SUBSCRIBE_EXCEPTION;
-    }
-    if (operationErrCode == UNSUBSCRIBE_EXCEPTION &&
-        (ret == MOTION_OPERATION_FAILED || ret == MOTION_UNSUBSCRIBE_EXCEPTION || ret == UNSUBSCRIBE_EXCEPTION)) {
-        return UNSUBSCRIBE_EXCEPTION;
-    }
-    return SERVICE_EXCEPTION;
-}
 } // namespace
 
 void AniMotionCallback::OnMotionChanged(const MotionEvent &event)
@@ -126,7 +107,7 @@ int32_t AniMotionEvent::SubscribeCallback(int32_t type, ::taihe::callback_view<v
     // Roll back only this registration, including any event tasks queued by the IPC.
     RemoveCallback(type, &callback);
     FI_HILOGE("failed to subscribe, ret:%{public}d", ret);
-    return ConvertMotionErrorCode(ret, SUBSCRIBE_EXCEPTION);
+    return ret;
 }
 
 int32_t AniMotionEvent::UnSubscribeCallback(int32_t type, const DropDetectCallback *callback)
@@ -149,7 +130,7 @@ int32_t AniMotionEvent::UnSubscribeCallback(int32_t type, const DropDetectCallba
         return RET_OK;
     }
     FI_HILOGE("failed to unsubscribe, ret:%{public}d", ret);
-    return ConvertMotionErrorCode(ret, UNSUBSCRIBE_EXCEPTION);
+    return ret;
 }
 
 int32_t AniMotionEvent::AddCallback(int32_t eventType, const std::shared_ptr<DropCallbackInfo> &callback)
