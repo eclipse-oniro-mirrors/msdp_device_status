@@ -63,7 +63,8 @@ const std::string UD_KEY { "Unified data key" };
 const std::string FILTER_INFO { "Undefined filter info" };
 const std::string EXTRA_INFO { "Undefined extra info" };
 constexpr int32_t SHADOW_NUM_ONE { 1 };
-DragManager g_dragMgr;
+DragManager *g_dragMgrPtr = new DragManager();
+DragManager &g_dragMgr = *g_dragMgrPtr;
 IContext *g_context { nullptr };
 uint64_t g_timestamp { 10000000 };
 double g_coordinateX {1.11 };
@@ -76,6 +77,7 @@ void DragManagerTest::SetUpTestCase() {}
 
 void DragManagerTest::SetUp()
 {
+    g_dragMgr.dragDrawing_.DestroyDragWindow();
     context_ = std::make_shared<TestContext>();
     g_context = context_.get();
     g_dragMgr.Init(g_context);
@@ -83,8 +85,36 @@ void DragManagerTest::SetUp()
 
 void DragManagerTest::TearDown()
 {
-    g_context = nullptr;
+    g_dragMgr.dragDrawing_.UpdateDrawingState();
+    g_dragMgr.dragDrawing_.DestroyDragWindow();
+#ifdef OHOS_BUILD_INTERNAL_DROP_ANIMATION
+    g_dragMgr.ResetDragState();
+    g_dragMgr.ResetAnimationParameter();
+#endif // OHOS_BUILD_INTERNAL_DROP_ANIMATION
     std::this_thread::sleep_for(std::chrono::milliseconds(TIME_WAIT_FOR_OP_MS));
+    g_dragMgr.context_ = nullptr;
+    g_context = nullptr;
+    context_ = nullptr;
+}
+
+void DragManagerTest::TearDownTestCase()
+{
+    if (g_dragMgrPtr == nullptr) {
+        return;
+    }
+    g_dragMgr.dragDrawing_.UpdateDrawingState();
+    g_dragMgr.dragDrawing_.DestroyDragWindow();
+#ifdef OHOS_BUILD_INTERNAL_DROP_ANIMATION
+    g_dragMgr.ResetAnimationParameter();
+#endif // OHOS_BUILD_INTERNAL_DROP_ANIMATION
+    g_dragMgr.context_ = nullptr;
+    if (g_dragMgr.eventHub_ != nullptr) {
+        EventHub::UnRegisterEvent(g_dragMgr.eventHub_);
+        g_dragMgr.eventHub_ = nullptr;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(TIME_WAIT_FOR_OP_MS));
+    delete g_dragMgrPtr;
+    g_dragMgrPtr = nullptr;
 }
 
 std::shared_ptr<Media::PixelMap> DragManagerTest::CreatePixelMap(int32_t width, int32_t height)

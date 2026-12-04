@@ -86,6 +86,9 @@ static std::map<std::string, std::string> g_rtlLanguageMap {
     { "ug", "uyghur" },
 };
 const std::string PRODUCT_TYPE = OHOS::system::GetParameter("const.build.product", "HYM");
+#ifndef OHOS_BUILD_PC_PRODUCT
+constexpr int32_t PRIORITY { 1 };
+#endif // OHOS_BUILD_PC_PRODUCT
 #endif // OHOS_BUILD_ENABLE_ARKUI_X
 #ifdef OHOS_ENABLE_PULLTHROW
 // 屏幕坐标常量
@@ -1828,7 +1831,7 @@ int32_t DragManager::OnStopDrag(DragResult result, bool hasCustomAnimation, cons
 }
 
 int32_t DragManager::OnSetDragWindowVisible(bool visible, bool isForce, bool isZoomInAndAlphaChanged,
-    const std::shared_ptr<Rosen::RSTransaction>& rsTransaction)
+    const std::shared_ptr<Rosen::RSTransaction>& rsTransaction, bool isCrossDragging)
 {
     FI_HILOGI("Set drag window visibleion:%{public}s", visible ? "true" : "false");
     if (dragState_ == DragState::MOTION_DRAGGING) {
@@ -1860,7 +1863,12 @@ int32_t DragManager::OnSetDragWindowVisible(bool visible, bool isForce, bool isZ
     if (dragData.sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE && visible) {
         FI_HILOGI("Set the pointer cursor invisible");
 #ifndef OHOS_BUILD_ENABLE_ARKUI_X
-        MMI::InputManager::GetInstance()->SetPointerVisible(false);
+        MMI::InputManager::GetInstance()->SetPointerVisible(false, PRIORITY);
+#endif // OHOS_BUILD_ENABLE_ARKUI_X
+    } else if ((dragData.sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) && !visible && !isCrossDragging) {
+        FI_HILOGI("Set the pointer cursor visible");
+#ifndef OHOS_BUILD_ENABLE_ARKUI_X
+        MMI::InputManager::GetInstance()->SetPointerVisible(true, PRIORITY);
 #endif // OHOS_BUILD_ENABLE_ARKUI_X
     }
 #endif // OHOS_BUILD_PC_PRODUCT
