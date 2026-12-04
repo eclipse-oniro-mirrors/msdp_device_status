@@ -3217,6 +3217,90 @@ HWTEST_F(DragManagerTest, DragManagerTest142, TestSize.Level0)
     extraData = g_dragMgr.CreateExtraData(false, false, -1);
     ASSERT_EQ(extraData.appended, false);
 }
+
+/**
+ * @tc.name: DragManagerTest143
+ * @tc.desc: OnSetDragWindowVisible, mouse source and visible true
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(DragManagerTest, DragManagerTest143, TestSize.Level0)
+{
+    CALL_TEST_DEBUG;
+    std::optional<DragData> dragData = CreateDragData(
+        MMI::PointerEvent::SOURCE_TYPE_MOUSE, POINTER_ID, DRAG_NUM_ONE, false, SHADOW_NUM_ONE);
+    EXPECT_TRUE(dragData);
+    int32_t ret = g_dragMgr.InitDataManager(dragData.value());
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::START;
+    g_dragMgr.SetControlCollaborationVisible(false);
+    ret = g_dragMgr.OnSetDragWindowVisible(true, false, false, nullptr, false);
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::STOP;
+}
+
+/**
+ * @tc.name: DragManagerTest144
+ * @tc.desc: OnSetDragWindowVisible, mouse source, invisible and not cross dragging 
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(DragManagerTest, DragManagerTest144, TestSize.Level0)
+{
+    CALL_TEST_DEBUG;
+    std::optional<DragData> dragData = CreateDragData(
+        MMI::PointerEvent::SOURCE_TYPE_MOUSE, POINTER_ID, DRAG_NUM_ONE, false, SHADOW_NUM_ONE);
+    EXPECT_TRUE(dragData);
+    int32_t ret = g_dragMgr.InitDataManager(dragData.value());
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::START;
+    g_dragMgr.SetControlCollaborationVisible(false);
+    ret = g_dragMgr.OnSetDragWindowVisible(false, false, false, nullptr, false);
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::STOP;
+}
+
+/**
+ * @tc.name: DragManagerTest145
+ * @tc.desc: OnSetDragWindowVisible, mouse source, invisible and cross dragging 
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(DragManagerTest, DragManagerTest145, TestSize.Level0)
+{
+    CALL_TEST_DEBUG;
+    std::optional<DragData> dragData = CreateDragData(
+        MMI::PointerEvent::SOURCE_TYPE_MOUSE, POINTER_ID, DRAG_NUM_ONE, false, SHADOW_NUM_ONE);
+    EXPECT_TRUE(dragData);
+    int32_t ret = g_dragMgr.InitDataManager(dragData.value());
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::START;
+    g_dragMgr.SetControlCollaborationVisible(false);
+    ret = g_dragMgr.OnSetDragWindowVisible(false, false, false, nullptr, true);
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::STOP;
+}
+
+/**
+ * @tc.name: DragManagerTest146
+ * @tc.desc: OnSetDragWindowVisible, no mouse source, invisible and not cross dragging 
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(DragManagerTest, DragManagerTest146, TestSize.Level0)
+{
+    CALL_TEST_DEBUG;
+    std::optional<DragData> dragData = CreateDragData(
+        MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN, POINTER_ID, DRAG_NUM_ONE, false, SHADOW_NUM_ONE);
+    EXPECT_TRUE(dragData);
+    int32_t ret = g_dragMgr.InitDataManager(dragData.value());
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::START;
+    g_dragMgr.SetControlCollaborationVisible(false);
+    ret = g_dragMgr.OnSetDragWindowVisible(false, false, false, nullptr, false);
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::STOP;
+}
 } // namespace DeviceStatus
 } // namespace Msdp
 } // namespace OHOS
