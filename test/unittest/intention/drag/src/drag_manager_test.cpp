@@ -3241,7 +3241,7 @@ HWTEST_F(DragManagerTest, DragManagerTest143, TestSize.Level0)
 
 /**
  * @tc.name: DragManagerTest144
- * @tc.desc: OnSetDragWindowVisible, mouse source, invisible and not cross dragging 
+ * @tc.desc: OnSetDragWindowVisible, mouse source, invisible and not cross dragging
  * @tc.type: FUNC
  * @tc.require:
  */
@@ -3262,7 +3262,7 @@ HWTEST_F(DragManagerTest, DragManagerTest144, TestSize.Level0)
 
 /**
  * @tc.name: DragManagerTest145
- * @tc.desc: OnSetDragWindowVisible, mouse source, invisible and cross dragging 
+ * @tc.desc: OnSetDragWindowVisible, mouse source, invisible and cross dragging
  * @tc.type: FUNC
  * @tc.require:
  */
@@ -3283,7 +3283,7 @@ HWTEST_F(DragManagerTest, DragManagerTest145, TestSize.Level0)
 
 /**
  * @tc.name: DragManagerTest146
- * @tc.desc: OnSetDragWindowVisible, no mouse source, invisible and not cross dragging 
+ * @tc.desc: OnSetDragWindowVisible, no mouse source, invisible and not cross dragging
  * @tc.type: FUNC
  * @tc.require:
  */
