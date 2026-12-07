@@ -38,6 +38,7 @@ namespace {
     constexpr int32_t TYPE_SPATIAL_MOTION = 101;
     constexpr int32_t TYPE_REALTIME_WEATHER = 102;
     constexpr int32_t TYPE_REFUELING = 103;
+    constexpr int32_t TYPE_MULTI_SPATIAL_MOTION = 104;
 
     constexpr int32_t SYSTEM_API_TYPES_START = 200;
     constexpr int32_t TYPE_SPATIAL_POINT = 201;
@@ -47,6 +48,8 @@ namespace {
     constexpr int32_t TYPE_SPATIAL_DRAW = 205;
     constexpr int32_t TYPE_GESTURE_CLOSEDOOR = 206;
     constexpr int32_t TYPE_OCCUPANT_SENSE = 207;
+    constexpr int32_t TYPE_DANGEROUS_BEHAVIOR = 208;
+    constexpr int32_t TYPE_OCCUPANT_BODYSHAPE = 209;
 }
 
 struct CarAwarenessListener {
@@ -75,8 +78,16 @@ protected:
         const napi_value &newHandler, const napi_value &existHandler);
 
 private:
+    enum class SpatialMotionCheckResult {
+        VALID,
+        MISSING_FIELD,
+        TYPE_ERROR
+    };
     void ConvertWeatherInfo(napi_value handler, const std::string &data);
     void ConvertSpatialMotionInfo(napi_value handler, const std::string &data);
+    void ConvertMultiSpatialMotionInfo(napi_value handler, const std::string &data);
+    SpatialMotionCheckResult CheckSpatialMotionBase(const nlohmann::json &motionInfo);
+    napi_value ConvertSpatialMotionItem(const nlohmann::json &motionInfo);
     void ConvertRefulingInfo(napi_value handler, const std::string &data);
     void ConvertSysAwareInfo(napi_value handler, const std::string &data);
 #endif // CAR_AWARENESS_ENABLE

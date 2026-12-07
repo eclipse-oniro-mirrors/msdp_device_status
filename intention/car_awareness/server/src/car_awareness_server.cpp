@@ -52,6 +52,7 @@ constexpr int32_t CAR_AWARENESS_SPECIFIC_ERR = 34000002;
 constexpr int32_t TYPE_SPATIAL_MOTION = 101;
 constexpr int32_t TYPE_REALTIME_WEATHER = 102;
 constexpr int32_t TYPE_REFULING = 103;
+constexpr int32_t TYPE_MULTI_SPATIAL_MOTION = 104;
 constexpr int32_t TYPE_SPATIAL_POINT = 201;
 constexpr int32_t TYPE_SPATIAL_GESTURE = 202;
 constexpr int32_t TYPE_CAR_STATUS = 203;
@@ -59,11 +60,14 @@ constexpr int32_t TYPE_HABIT_RECOMMENDATION = 204;
 constexpr int32_t TYPE_SPATIAL_DRAW = 205;
 constexpr int32_t TYPE_GESTURE_CLOSEDOOR = 206;
 constexpr int32_t TYPE_OCCUPANT_SENSE = 207;
+constexpr int32_t TYPE_DANGEROUS_BEHAVIOR = 208;
+constexpr int32_t TYPE_OCCUPANT_BODYSHAPE = 209;
 
 constexpr int32_t SYSTEM_API_TYPES_START = 200;
 
 const std::map<int32_t, std::string> FEATURE_TYPE_TO_NAME = {
     {TYPE_SPATIAL_MOTION, "SpatialMotion"},
+    {TYPE_MULTI_SPATIAL_MOTION, "MultiSpatialMotion"},
     {TYPE_REALTIME_WEATHER, "RealTimeWeather"},
     {TYPE_REFULING, "Refueling"},
     {TYPE_SPATIAL_POINT, "SpatialPoint"},
@@ -72,11 +76,14 @@ const std::map<int32_t, std::string> FEATURE_TYPE_TO_NAME = {
     {TYPE_HABIT_RECOMMENDATION, "HabitRecommendation"},
     {TYPE_SPATIAL_DRAW, "SpatialDraw"},
     {TYPE_GESTURE_CLOSEDOOR, "GestureCloseDoor"},
-    {TYPE_OCCUPANT_SENSE, "OccupantSense"}
+    {TYPE_OCCUPANT_SENSE, "OccupantSense"},
+    {TYPE_DANGEROUS_BEHAVIOR, "DangerousBehavior"},
+    {TYPE_OCCUPANT_BODYSHAPE, "OccupantBodyshape"}
 };
 
 const std::map<std::string, int32_t> FEATURE_NAME_TO_TYPE = {
     {"SpatialMotion", TYPE_SPATIAL_MOTION},
+    {"MultiSpatialMotion", TYPE_MULTI_SPATIAL_MOTION},
     {"RealTimeWeather", TYPE_REALTIME_WEATHER},
     {"Refueling", TYPE_REFULING},
     {"SpatialPoint", TYPE_SPATIAL_POINT},
@@ -85,7 +92,9 @@ const std::map<std::string, int32_t> FEATURE_NAME_TO_TYPE = {
     {"HabitRecommendation", TYPE_HABIT_RECOMMENDATION},
     {"SpatialDraw", TYPE_SPATIAL_DRAW},
     {"GestureCloseDoor", TYPE_GESTURE_CLOSEDOOR},
-    {"OccupantSense", TYPE_OCCUPANT_SENSE}
+    {"OccupantSense", TYPE_OCCUPANT_SENSE},
+    {"DangerousBehavior", TYPE_DANGEROUS_BEHAVIOR},
+    {"OccupantBodyshape", TYPE_OCCUPANT_BODYSHAPE}
 };
 
 const std::unordered_set<std::string> CONDITIONAL_FEATURES = {"OccupantSense"};
@@ -94,6 +103,7 @@ const std::unordered_set<std::string> CONDITIONAL_FEATURES = {"OccupantSense"};
 const std::map<int32_t, std::string> SUB_PERMISSION_RULES = {
     // 200 以下：系统应用直接放行，非系统应用校验权限
     {TYPE_SPATIAL_MOTION, SPATIALACTION_PERMISSION},
+    {TYPE_MULTI_SPATIAL_MOTION, SPATIALACTION_PERMISSION},
     {TYPE_REALTIME_WEATHER, WEATHER_PERMISSION},
     {TYPE_REFULING, ENERGYREFILL_PERMISSION},
     // 200 及以上：必须是系统应用，部分类型还需额外校验权限
@@ -103,7 +113,9 @@ const std::map<int32_t, std::string> SUB_PERMISSION_RULES = {
     {TYPE_GESTURE_CLOSEDOOR, SPATIALACTION_PERMISSION},
     {TYPE_CAR_STATUS, CARSTATUS_PERMISSION},
     {TYPE_HABIT_RECOMMENDATION, ""},
-    {TYPE_OCCUPANT_SENSE, OCCUPANT_PERMISSION}
+    {TYPE_OCCUPANT_SENSE, OCCUPANT_PERMISSION},
+    {TYPE_DANGEROUS_BEHAVIOR, OCCUPANT_PERMISSION},
+    {TYPE_OCCUPANT_BODYSHAPE, OCCUPANT_PERMISSION}
 };
 }  // namespace
 

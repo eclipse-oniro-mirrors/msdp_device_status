@@ -48,6 +48,7 @@ inline constexpr std::string_view WRAP { "napi_wrap" };
 inline constexpr std::string_view CREATE_STRING_UTF8 { "napi_create_string_utf8" };
 inline constexpr std::string_view CREATE_ARRAY { "napi_create_array" };
 inline constexpr std::string_view CREATE_INT64 { "napi_create_int64" };
+inline constexpr std::string_view CREATE_DOUBLE { "napi_create_double" };
 inline constexpr std::string_view SET_ELEMENT { "napi_set_element" };
 inline constexpr std::string_view CREAT_ASYNC_WORK { "napi_create_async_work" };
 inline constexpr std::string_view QUEUE_ASYNC_WORK { "napi_queue_async_work_with_qos" };

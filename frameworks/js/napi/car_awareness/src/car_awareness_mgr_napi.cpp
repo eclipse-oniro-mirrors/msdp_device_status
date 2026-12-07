@@ -35,6 +35,8 @@ CarAwarenessMgrNapi::CarAwarenessMgrNapi(napi_env env, napi_value thisVar)
     // 初始化Public回调数据处理函数注册表
     triggerMap_[TYPE_SPATIAL_MOTION] =
         [this](napi_value handler, const std::string &data) { return ConvertSpatialMotionInfo(handler, data); };
+    triggerMap_[TYPE_MULTI_SPATIAL_MOTION] =
+        [this](napi_value handler, const std::string &data) { return ConvertMultiSpatialMotionInfo(handler, data); };
     triggerMap_[TYPE_REALTIME_WEATHER] =
         [this](napi_value handler, const std::string &data) { return ConvertWeatherInfo(handler, data); };
     triggerMap_[TYPE_REFUELING] =
@@ -340,6 +342,42 @@ void CarAwarenessMgrNapi::ConvertWeatherInfo(napi_value handler, const std::stri
     napi_close_handle_scope(env_, scope);
 }
 
+CarAwarenessMgrNapi::SpatialMotionCheckResult CarAwarenessMgrNapi::CheckSpatialMotionBase(
+    const nlohmann::json &motionInfo)
+{
+    if (!motionInfo.is_object() || !motionInfo.contains("timestamp") || !motionInfo.contains("pointX")
+        || !motionInfo.contains("pointY") || !motionInfo.contains("event")) {
+        return SpatialMotionCheckResult::MISSING_FIELD;
+    }
+    if (!motionInfo["timestamp"].is_number_integer() || !motionInfo["pointX"].is_number_float()
+        || !motionInfo["pointY"].is_number_float() || !motionInfo["event"].is_number_integer()) {
+        return SpatialMotionCheckResult::TYPE_ERROR;
+    }
+    return SpatialMotionCheckResult::VALID;
+}
+
+napi_value CarAwarenessMgrNapi::ConvertSpatialMotionItem(const nlohmann::json &motionInfo)
+{
+    napi_value item = nullptr;
+    CHKRP(napi_create_object(env_, &item), DeviceStatus::CREATE_OBJECT);
+    napi_value value = nullptr;
+    CHKRP(napi_create_int64(env_, motionInfo["timestamp"].get<int64_t>(), &value), DeviceStatus::CREATE_INT64);
+    CHKRP(napi_set_named_property(env_, item, "timestamp", value), DeviceStatus::SET_NAMED_PROPERTY);
+    if (motionInfo.contains("handId") && motionInfo["handId"].is_number_integer()) {
+        int32_t handId = motionInfo["handId"].get<int32_t>();
+        CHKRP(napi_create_int32(env_, handId, &value), DeviceStatus::CREATE_INT32);
+        CHKRP(napi_set_named_property(env_, item, "handId", value), DeviceStatus::SET_NAMED_PROPERTY);
+    }
+    CHKRP(napi_create_double(env_, motionInfo["pointX"].get<double>(), &value), DeviceStatus::CREATE_DOUBLE);
+    CHKRP(napi_set_named_property(env_, item, "pointX", value), DeviceStatus::SET_NAMED_PROPERTY);
+    CHKRP(napi_create_double(env_, motionInfo["pointY"].get<double>(), &value), DeviceStatus::CREATE_DOUBLE);
+    CHKRP(napi_set_named_property(env_, item, "pointY", value), DeviceStatus::SET_NAMED_PROPERTY);
+    int32_t eventValue = motionInfo["event"].get<int32_t>();
+    CHKRP(napi_create_int32(env_, eventValue, &value), DeviceStatus::CREATE_INT32);
+    CHKRP(napi_set_named_property(env_, item, "event", value), DeviceStatus::SET_NAMED_PROPERTY);
+    return item;
+}
+
 void CarAwarenessMgrNapi::ConvertSpatialMotionInfo(napi_value handler, const std::string &data)
 {
     if (data.empty() || !nlohmann::json::accept(data)) {
@@ -347,13 +385,12 @@ void CarAwarenessMgrNapi::ConvertSpatialMotionInfo(napi_value handler, const std
         return;
     }
     nlohmann::json motionInfo = nlohmann::json::parse(data);
-    if (!motionInfo.contains("timestamp") || !motionInfo.contains("pointX")
-        || !motionInfo.contains("pointY") || !motionInfo.contains("event")) {
+    SpatialMotionCheckResult checkResult = CheckSpatialMotionBase(motionInfo);
+    if (checkResult == SpatialMotionCheckResult::MISSING_FIELD) {
         FI_HILOGW("SpatialMotionInfo is invalid");
         return;
     }
-    if (!motionInfo["timestamp"].is_number_integer() || !motionInfo["pointX"].is_number_float()
-        || !motionInfo["pointY"].is_number_float() || !motionInfo["event"].is_number_integer()) {
+    if (checkResult == SpatialMotionCheckResult::TYPE_ERROR) {
         FI_HILOGW("SpatialMotionInfo Format error");
         return;
     }
@@ -362,25 +399,62 @@ void CarAwarenessMgrNapi::ConvertSpatialMotionInfo(napi_value handler, const std
         FI_HILOGE("napi_open_handle_scope failed");
         return;
     }
+    napi_value result = ConvertSpatialMotionItem(motionInfo);
+    if (result == nullptr) {
+        FI_HILOGE("ConvertSpatialMotionItem failed");
+        napi_close_handle_scope(env_, scope);
+        return;
+    }
+    napi_value callResult = nullptr;
+    CHKRV_SCOPE(env_, napi_call_function(env_, nullptr, handler, 1, &result, &callResult),
+        DeviceStatus::CALL_FUNCTION, scope);
+    napi_close_handle_scope(env_, scope);
+}
+
+void CarAwarenessMgrNapi::ConvertMultiSpatialMotionInfo(napi_value handler, const std::string &data)
+{
+    if (data.empty() || !nlohmann::json::accept(data)) {
+        FI_HILOGW("MultiSpatialMotionInfo is invalid");
+        return;
+    }
+    nlohmann::json motionInfos = nlohmann::json::parse(data);
+    if (!motionInfos.is_array()) {
+        FI_HILOGW("MultiSpatialMotionInfo is not an array");
+        return;
+    }
+    napi_handle_scope scope = nullptr;
+    if (napi_open_handle_scope(env_, &scope) != napi_ok) {
+        FI_HILOGE("napi_open_handle_scope failed");
+        return;
+    }
     napi_value result = nullptr;
-    CHKRV_SCOPE(env_, napi_create_object(env_, &result), DeviceStatus::CREATE_OBJECT, scope);
-    napi_value value = nullptr;
-    CHKRV_SCOPE(env_, napi_create_int64(env_, motionInfo["timestamp"].get<int64_t>(), &value),
-       DeviceStatus::CREATE_INT64, scope);
-    CHKRV_SCOPE(env_, napi_set_named_property(env_, result, "timestamp", value),
-        DeviceStatus::SET_NAMED_PROPERTY, scope);
-    CHKRV_SCOPE(env_, napi_create_double(env_, motionInfo["pointX"].get<double>(), &value),
-        DeviceStatus::CREATE_INT64, scope);
-    CHKRV_SCOPE(env_, napi_set_named_property(env_, result, "pointX", value),
-        DeviceStatus::SET_NAMED_PROPERTY, scope);
-    CHKRV_SCOPE(env_, napi_create_double(env_, motionInfo["pointY"].get<double>(), &value),
-        DeviceStatus::CREATE_INT64, scope);
-    CHKRV_SCOPE(env_, napi_set_named_property(env_, result, "pointY", value),
-        DeviceStatus::SET_NAMED_PROPERTY, scope);
-    int32_t eventValue = motionInfo["event"].get<int32_t>();
-    CHKRV_SCOPE(env_, napi_create_int32(env_, eventValue, &value), DeviceStatus::CREATE_INT32, scope);
-    CHKRV_SCOPE(env_, napi_set_named_property(env_, result, "event", value),
-        DeviceStatus::SET_NAMED_PROPERTY, scope);
+    CHKRV_SCOPE(env_, napi_create_array(env_, &result), DeviceStatus::CREATE_ARRAY, scope);
+    uint32_t index = 0;
+    for (const auto &motionInfo : motionInfos) {
+        if (CheckSpatialMotionBase(motionInfo) != SpatialMotionCheckResult::VALID) {
+            FI_HILOGW("MultiSpatialMotionInfo item is invalid, skip it");
+            continue;
+        }
+        if (!motionInfo.contains("handId") || !motionInfo["handId"].is_number_integer()) {
+            FI_HILOGW("MultiSpatialMotionInfo handId is missing or not a number, skip it");
+            continue;
+        }
+        napi_value item = ConvertSpatialMotionItem(motionInfo);
+        if (item == nullptr) {
+            FI_HILOGE("ConvertSpatialMotionItem failed, skip it");
+            continue;
+        }
+        if (napi_set_element(env_, result, index, item) != napi_ok) {
+            FI_HILOGE("napi_set_element failed, skip it");
+            continue;
+        }
+        index++;
+    }
+    if (index == 0) {
+        FI_HILOGW("MultiSpatialMotionInfo has no valid item, skip callback");
+        napi_close_handle_scope(env_, scope);
+        return;
+    }
     napi_value callResult = nullptr;
     CHKRV_SCOPE(env_, napi_call_function(env_, nullptr, handler, 1, &result, &callResult),
         DeviceStatus::CALL_FUNCTION, scope);
