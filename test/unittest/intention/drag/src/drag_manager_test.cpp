@@ -3301,6 +3301,69 @@ HWTEST_F(DragManagerTest, DragManagerTest146, TestSize.Level0)
     ASSERT_EQ(ret, RET_OK);
     g_dragMgr.dragState_ = DragState::STOP;
 }
+
+/**
+ * @tc.name: DragManagerTest147
+ * @tc.desc: OnSetDragWindowVisible, no mouse source, visible and not cross dragging
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(DragManagerTest, DragManagerTest147, TestSize.Level0)
+{
+    CALL_TEST_DEBUG;
+    std::optional<DragData> dragData = CreateDragData(
+        MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN, POINTER_ID, DRAG_NUM_ONE, false, SHADOW_NUM_ONE);
+    EXPECT_TRUE(dragData);
+    int32_t ret = g_dragMgr.InitDataManager(dragData.value());
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::START;
+    g_dragMgr.SetControlCollaborationVisible(true);
+    ret = g_dragMgr.OnSetDragWindowVisible(false, false, false, nullptr, false);
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::STOP;
+}
+
+/**
+ * @tc.name: DragManagerTest148
+ * @tc.desc: OnSetDragWindowVisible, no mouse source, visible and cross dragging
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(DragManagerTest, DragManagerTest148, TestSize.Level0)
+{
+    CALL_TEST_DEBUG;
+    std::optional<DragData> dragData = CreateDragData(
+        MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN, POINTER_ID, DRAG_NUM_ONE, false, SHADOW_NUM_ONE);
+    EXPECT_TRUE(dragData);
+    int32_t ret = g_dragMgr.InitDataManager(dragData.value());
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::START;
+    g_dragMgr.SetControlCollaborationVisible(true);
+    ret = g_dragMgr.OnSetDragWindowVisible(false, false, false, nullptr, true);
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::STOP;
+}
+
+/**
+ * @tc.name: DragManagerTest149
+ * @tc.desc: OnSetDragWindowVisible, no mouse source, invisible and cross dragging
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(DragManagerTest, DragManagerTest149, TestSize.Level0)
+{
+    CALL_TEST_DEBUG;
+    std::optional<DragData> dragData = CreateDragData(
+        MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN, POINTER_ID, DRAG_NUM_ONE, false, SHADOW_NUM_ONE);
+    EXPECT_TRUE(dragData);
+    int32_t ret = g_dragMgr.InitDataManager(dragData.value());
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::START;
+    g_dragMgr.SetControlCollaborationVisible(false);
+    ret = g_dragMgr.OnSetDragWindowVisible(false, false, false, nullptr, true);
+    ASSERT_EQ(ret, RET_OK);
+    g_dragMgr.dragState_ = DragState::STOP;
+}
 } // namespace DeviceStatus
 } // namespace Msdp
 } // namespace OHOS
