@@ -73,7 +73,7 @@ public:
     virtual int32_t GetDragAction(DragAction &dragAction) const = 0;
     virtual int32_t OnSetDragWindowVisible(
         bool visible, bool isForce = false, bool isZoomInAndAlphaChanged = false,
-        const std::shared_ptr<Rosen::RSTransaction>& rsTransaction = nullptr) = 0;
+        const std::shared_ptr<Rosen::RSTransaction>& rsTransaction = nullptr, bool isCrossDragging = false) = 0;
     virtual OHOS::MMI::ExtraData GetExtraData(bool appended) const = 0;
     virtual bool GetControlCollaborationVisible() const = 0;
     virtual void SetControlCollaborationVisible(bool visible) = 0;

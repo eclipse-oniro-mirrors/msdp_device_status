@@ -36,6 +36,7 @@ namespace DeviceStatus {
 class DragManagerTest : public testing::Test {
 public:
     static void SetUpTestCase();
+    static void TearDownTestCase();
     void SetUp();
     void TearDown();
     static std::optional<DragData> CreateDragData(int32_t sourceType, int32_t pointerId, int32_t dragNum,
