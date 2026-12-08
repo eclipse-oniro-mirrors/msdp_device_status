@@ -1860,19 +1860,21 @@ int32_t DragManager::OnSetDragWindowVisible(bool visible, bool isForce, bool isZ
     dragDrawing_.UpdateDragWindowState(visible, isZoomInAndAlphaChanged, rsTransaction);
     DragData dragData = DRAG_DATA_MGR.GetDragData();
 #ifndef OHOS_BUILD_PC_PRODUCT
-    if (dragData.sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE && visible) {
-        FI_HILOGI("Set the pointer cursor invisible");
 #ifndef OHOS_BUILD_ENABLE_ARKUI_X
-        MMI::InputManager::GetInstance()->SetPointerVisible(false, PRIORITY);
-#endif // OHOS_BUILD_ENABLE_ARKUI_X
-    } else if ((dragData.sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) && !visible && !isCrossDragging) {
-        FI_HILOGI("Set the pointer cursor visible");
-#ifndef OHOS_BUILD_ENABLE_ARKUI_X
-        MMI::InputManager::GetInstance()->SetPointerVisible(true, PRIORITY);
-#endif // OHOS_BUILD_ENABLE_ARKUI_X
+    if (dragData.sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) {
+        // In non-PC drag scenarios, hide the input-drawn cursor when the mouse drag backup is shown,
+        // and show the input cursor when the drag backup is hidden in non-cross-device drag scenarios.
+        bool inputCursorState = !visible;
+        if (!inputCursorState) {
+            FI_HILOGI("Set the pointer cursor invisible");
+            MMI::InputManager::GetInstance()->SetPointerVisible(false);
+        } else if (inputCursorState && !IsCrossDragging) {
+            FI_HILOGI("Set the pointer cursor visible");
+            MMI::InputManager::GetInstance()->SetPointerVisible(true, PRIORITY);
+        }
     }
+#endif // OHOS_BUILD_ENABLE_ARKUI_X
 #endif // OHOS_BUILD_PC_PRODUCT
-
     if (isForce) {
         SetControlCollaborationVisible(isForce);
         FI_HILOGW("The drag-and-drop window is controlled by multi-screen coordination");
