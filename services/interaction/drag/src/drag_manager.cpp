@@ -1868,7 +1868,7 @@ int32_t DragManager::OnSetDragWindowVisible(bool visible, bool isForce, bool isZ
         if (!inputCursorState) {
             FI_HILOGI("Set the pointer cursor invisible");
             MMI::InputManager::GetInstance()->SetPointerVisible(false);
-        } else if (inputCursorState && !IsCrossDragging) {
+        } else if (inputCursorState && !isCrossDragging) {
             FI_HILOGI("Set the pointer cursor visible");
             MMI::InputManager::GetInstance()->SetPointerVisible(true, PRIORITY);
         }
