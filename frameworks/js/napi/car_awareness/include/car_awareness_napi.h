@@ -82,6 +82,8 @@ private:
     static void DefineCapabilityType(napi_env env, napi_value exports);
     static napi_value OnSpatialMotion(napi_env env, napi_callback_info info);
     static napi_value OffSpatialMotion(napi_env env, napi_callback_info info);
+    static napi_value OnMultiSpatialMotion(napi_env env, napi_callback_info info);
+    static napi_value OffMultiSpatialMotion(napi_env env, napi_callback_info info);
     static napi_value OnRealTimeWeather(napi_env env, napi_callback_info info);
     static napi_value OffRealTimeWeather(napi_env env, napi_callback_info info);
     static napi_value OnRefueling(napi_env env, napi_callback_info info);

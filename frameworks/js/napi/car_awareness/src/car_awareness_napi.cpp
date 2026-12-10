@@ -51,6 +51,7 @@ auto &g_carAwarenessMgr = DeviceStatus::CarAwarenessMgr::GetInstance();
 
     const std::map<const std::string, int32_t> CAP_TYPE_MAP = {
         { "SpatialMotion", TYPE_SPATIAL_MOTION },
+        { "MultiSpatialMotion", TYPE_MULTI_SPATIAL_MOTION },
         { "RealTimeWeather", TYPE_REALTIME_WEATHER },
         { "Refueling", TYPE_REFUELING },
         { "SpatialPoint", TYPE_SPATIAL_POINT },
@@ -59,7 +60,9 @@ auto &g_carAwarenessMgr = DeviceStatus::CarAwarenessMgr::GetInstance();
         { "HabitRecommendation", TYPE_HABIT_RECOMMENDATION },
         { "SpatialDraw", TYPE_SPATIAL_DRAW },
         { "GestureCloseDoor", TYPE_GESTURE_CLOSEDOOR },
-        { "OccupantSense", TYPE_OCCUPANT_SENSE }
+        { "OccupantSense", TYPE_OCCUPANT_SENSE },
+        { "DangerousBehavior", TYPE_DANGEROUS_BEHAVIOR },
+        { "OccupantBodyshape", TYPE_OCCUPANT_BODYSHAPE }
     };
 
     const std::vector<std::string> EXPECTED_TYPE_NUMBER_ARG_1 = { "number" };
@@ -247,6 +250,8 @@ napi_value CarAwarenessNapi::Init(napi_env env, napi_value exports)
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_STATIC_FUNCTION("onSpatialMotion", OnSpatialMotion),
         DECLARE_NAPI_STATIC_FUNCTION("offSpatialMotion", OffSpatialMotion),
+        DECLARE_NAPI_STATIC_FUNCTION("onMultiSpatialMotion", OnMultiSpatialMotion),
+        DECLARE_NAPI_STATIC_FUNCTION("offMultiSpatialMotion", OffMultiSpatialMotion),
         DECLARE_NAPI_STATIC_FUNCTION("onRealTimeWeather", OnRealTimeWeather),
         DECLARE_NAPI_STATIC_FUNCTION("offRealTimeWeather", OffRealTimeWeather),
         DECLARE_NAPI_STATIC_FUNCTION("onRefueling", OnRefueling),
@@ -277,6 +282,7 @@ void CarAwarenessNapi::DefineCapabilityType(napi_env env, napi_value exports)
     }
 
     SetStringProperty(env, capability, "SpatialMotion", "SPATIAL_MOTION");
+    SetStringProperty(env, capability, "MultiSpatialMotion", "MULTI_SPATIAL_MOTION");
     SetStringProperty(env, capability, "SpatialPoint", "SPATIAL_POINT");
     SetStringProperty(env, capability, "SpatialGesture", "SPATIAL_GESTURE");
     SetStringProperty(env, capability, "RealTimeWeather", "REALTIME_WEATHER");
@@ -286,6 +292,8 @@ void CarAwarenessNapi::DefineCapabilityType(napi_env env, napi_value exports)
     SetStringProperty(env, capability, "SpatialDraw", "SPATIAL_DRAW");
     SetStringProperty(env, capability, "GestureCloseDoor", "GESTURE_CLOSEDOOR");
     SetStringProperty(env, capability, "OccupantSense", "OCCUPANT_SENSE");
+    SetStringProperty(env, capability, "DangerousBehavior", "DANGEROUS_BEHAVIOR");
+    SetStringProperty(env, capability, "OccupantBodyshape", "OCCUPANT_BODYSHAPE");
     SetPropertyName(env, exports, "Capability", capability);
 }
 
@@ -807,6 +815,16 @@ napi_value CarAwarenessNapi::OnSpatialMotion(napi_env env, napi_callback_info in
 napi_value CarAwarenessNapi::OffSpatialMotion(napi_env env, napi_callback_info info)
 {
     return UnSubscribeCap(env, info, TYPE_SPATIAL_MOTION);
+}
+
+napi_value CarAwarenessNapi::OnMultiSpatialMotion(napi_env env, napi_callback_info info)
+{
+    return SubscribeCap(env, info, TYPE_MULTI_SPATIAL_MOTION);
+}
+
+napi_value CarAwarenessNapi::OffMultiSpatialMotion(napi_env env, napi_callback_info info)
+{
+    return UnSubscribeCap(env, info, TYPE_MULTI_SPATIAL_MOTION);
 }
 
 napi_value CarAwarenessNapi::OnRealTimeWeather(napi_env env, napi_callback_info info)
