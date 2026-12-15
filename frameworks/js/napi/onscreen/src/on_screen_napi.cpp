@@ -86,6 +86,7 @@ napi_value OnScreenNapi::Init(napi_env env, napi_value exports)
         DECLARE_NAPI_STATIC_FUNCTION("subscribe", RegisterAwarenessCallback),
         DECLARE_NAPI_STATIC_FUNCTION("unsubscribe", UnregisterAwarenessCallback),
         DECLARE_NAPI_STATIC_FUNCTION("trigger", Trigger),
+        DECLARE_NAPI_STATIC_FUNCTION("trigger", Trigger),
 #endif
     };
     MSDP_CALL(napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
