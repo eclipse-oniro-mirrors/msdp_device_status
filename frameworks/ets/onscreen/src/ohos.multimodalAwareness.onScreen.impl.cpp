@@ -259,14 +259,14 @@ ohos::multimodalAwareness::onScreen::PageContent GetPageContentSync(
     return ConvertPageContent(pageContentInner);
 }
 
-taihe::string AniOnscreen::DeclarePageInfoSync(ohos::multimodalAwareness::onScreen::OnscreenPageInfo info)
+taihe::string DeclarePageInfoSync(ohos::multimodalAwareness::onScreen::OnscreenPageInfo info)
 {
     FI_HILOGI("DeclarePageInfoSync enter");
     ThrowOnScreenErr(RET_NO_SUPPORT, "device not support");
     return taihe::string("");
 }
 
-void AniOnscreen::UpdatePageInfoSync(taihe::array<ohos::multimodalAwareness::onScreen::OnscreenPageInfoEntry> infoList)
+void UpdatePageInfoSync(taihe::array<ohos::multimodalAwareness::onScreen::OnscreenPageInfoEntry> infoList)
 {
     FI_HILOGI("UpdatePageInfoSync enter");
     ThrowOnScreenErr(RET_NO_SUPPORT, "device not support");
@@ -281,6 +281,6 @@ TH_EXPORT_CPP_API_UnregisterAwarenessCallback(ANI::MultimodalAwareness::Unregist
 TH_EXPORT_CPP_API_TriggerSync(ANI::MultimodalAwareness::TriggerSync);
 TH_EXPORT_CPP_API_SendControlEventSync(ANI::MultimodalAwareness::SendControlEventSync);
 TH_EXPORT_CPP_API_GetPageContentSync(ANI::MultimodalAwareness::GetPageContentSync);
-TH_EXPORT_CPP_API_DeclarePageInfoSync(ANI::MultimodalAwareness::AniOnscreen::DeclarePageInfoSync);
-TH_EXPORT_CPP_API_UpdatePageInfoSync(ANI::MultimodalAwareness::AniOnscreen::UpdatePageInfoSync);
+TH_EXPORT_CPP_API_DeclarePageInfoSync(ANI::MultimodalAwareness::DeclarePageInfoSync);
+TH_EXPORT_CPP_API_UpdatePageInfoSync(ANI::MultimodalAwareness::UpdatePageInfoSync);
 // NOLINTEND
