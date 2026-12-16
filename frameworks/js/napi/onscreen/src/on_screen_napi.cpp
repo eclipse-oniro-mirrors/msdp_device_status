@@ -775,16 +775,20 @@ bool OnScreenNapi::SetBoolProperty(napi_env env, napi_value targetObj, bool valu
 
 napi_value OnScreenNapi::DeclarePageInfo(napi_env env, napi_callback_info info)
 {
-    FI_HILOGD("Enter");
+    FI_HILOGW("DeclarePageInfo is not supported on this device");
+    napi_value result = nullptr;
+    napi_create_string_utf8(env, "", NAPI_AUTO_LENGTH, &result);
     ThrowOnScreenErr(env, RET_NO_SUPPORT, "device not support");
-    return"";
+    return result;
 }
 
 napi_value OnScreenNapi::UpdatePageInfo(napi_env env, napi_callback_info info)
 {
-    FI_HILOGD("Enter");
+    FI_HILOGW("UpdatePageInfo is not supported on this device");
+    napi_value undefined = nullptr;
+    napi_get_undefined(env, &undefined);
     ThrowOnScreenErr(env, RET_NO_SUPPORT, "device not support");
-    return;
+    return undefined;
 }
 #endif
 
