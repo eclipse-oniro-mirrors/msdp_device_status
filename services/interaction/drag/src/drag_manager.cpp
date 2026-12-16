@@ -1524,6 +1524,7 @@ MMI::ExtraData DragManager::CreateExtraData(bool appended, bool drawCursor, int3
     extraData.pullId = pullId_;
     extraData.drawCursor = drawCursor;
     extraData.eventId = DRAG_DATA_MGR.GetEventId();
+    extraData.displayId = dragData.displayId;
 #ifndef OHOS_BUILD_ENABLE_ARKUI_X
     if (userId == -1) {
         int32_t ret = AccountSA::OsAccountManager::GetForegroundOsAccountLocalId(dragData.displayId, userId);
