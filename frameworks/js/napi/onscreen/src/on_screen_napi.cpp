@@ -86,7 +86,8 @@ napi_value OnScreenNapi::Init(napi_env env, napi_value exports)
         DECLARE_NAPI_STATIC_FUNCTION("subscribe", RegisterAwarenessCallback),
         DECLARE_NAPI_STATIC_FUNCTION("unsubscribe", UnregisterAwarenessCallback),
         DECLARE_NAPI_STATIC_FUNCTION("trigger", Trigger),
-        DECLARE_NAPI_STATIC_FUNCTION("trigger", Trigger),
+        DECLARE_NAPI_STATIC_FUNCTION("declarePageInfo", DeclarePageInfo),
+        DECLARE_NAPI_STATIC_FUNCTION("updatePageInfo", UpdatePageInfo),
 #endif
     };
     MSDP_CALL(napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
@@ -770,6 +771,20 @@ bool OnScreenNapi::SetBoolProperty(napi_env env, napi_value targetObj, bool valu
         return false;
     }
     return SetPropertyName(env, targetObj, propName, prop);
+}
+
+napi_value OnScreenNapi::DeclarePageInfo(napi_env env, napi_callback_info info)
+{
+    FI_HILOGD("Enter");
+    ThrowOnScreenErr(env, RET_NO_SUPPORT, "device not support");
+    return"" ;
+}
+
+napi_value OnScreenNapi::UpdatePageInfo(napi_env env, napi_callback_info info)
+{
+    FI_HILOGD("Enter");
+    ThrowOnScreenErr(env, RET_NO_SUPPORT, "device not support");
+    return"" ;
 }
 #endif
 

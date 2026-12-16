@@ -61,6 +61,8 @@ public:
     static napi_value Trigger(napi_env env, napi_callback_info info);
     static bool ConstructAwarenessInfoObj(napi_env env, napi_value &awarenessInfoObj,
         const OnscreenAwarenessInfo& info);
+    static napi_value DeclarePageInfo(napi_env env, napi_callback_info info);
+    static napi_value UpdatePageInfo(napi_env env, napi_callback_info info);
 #endif
 
 private:
