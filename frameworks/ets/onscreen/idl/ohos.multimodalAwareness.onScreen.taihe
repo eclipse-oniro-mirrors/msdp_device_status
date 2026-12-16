@@ -115,3 +115,49 @@ struct PageContent {
 
 @gen_promise("getPageContent")
 function GetPageContentSync(options: Optional<ContentOptions>): PageContent;
+
+// ===== 直播助手页面声明（三方开放接口） =====
+enum OnscreenPageItemName : i32 {
+    LIVE = 0,
+}
+
+enum OnscreenPageItemType : i32 {
+    ONSCREEN_SCENARIO = 0,
+}
+
+enum OnscreenLiveStatus : i32 {
+    START = 0,
+    STOP = 1,
+    PAUSE = 2,
+    RESUME = 3,
+}
+
+struct OnscreenPageItemInfo {
+    itemName: OnscreenPageItemName;
+    itemType: OnscreenPageItemType;
+    liveStatus: OnscreenLiveStatus;
+}
+
+struct OnscreenPageItem {
+    itemInfo: OnscreenPageItemInfo;
+}
+
+struct OnscreenPageInfo {
+    bundleName: String;
+    appName: String;
+    miniProgramId: Optional<String>;
+    miniProgramName: Optional<String>;
+    sessionId: i64;
+    items: Array<OnscreenPageItem>;
+}
+
+struct OnscreenPageInfoEntry {
+    key: String;
+    info: OnscreenPageInfo;
+}
+
+@gen_promise("declarePageInfo")
+function DeclarePageInfoSync(info: OnscreenPageInfo): String;
+
+@gen_promise("updatePageInfo")
+function UpdatePageInfoSync(infoList: Array<OnscreenPageInfoEntry>): void;

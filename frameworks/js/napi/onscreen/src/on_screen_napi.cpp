@@ -777,14 +777,14 @@ napi_value OnScreenNapi::DeclarePageInfo(napi_env env, napi_callback_info info)
 {
     FI_HILOGD("Enter");
     ThrowOnScreenErr(env, RET_NO_SUPPORT, "device not support");
-    return"" ;
+    return"";
 }
 
 napi_value OnScreenNapi::UpdatePageInfo(napi_env env, napi_callback_info info)
 {
     FI_HILOGD("Enter");
     ThrowOnScreenErr(env, RET_NO_SUPPORT, "device not support");
-    return"" ;
+    return;
 }
 #endif
 
