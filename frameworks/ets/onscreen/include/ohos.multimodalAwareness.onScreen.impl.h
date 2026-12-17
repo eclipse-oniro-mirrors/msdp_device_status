@@ -41,5 +41,7 @@ ohos::multimodalAwareness::onScreen::OnscreenAwarenessInfo TriggerSync(
 void SendControlEventSync(ohos::multimodalAwareness::onScreen::ControlEvent event);
 ohos::multimodalAwareness::onScreen::PageContent GetPageContentSync(
     ::taihe::optional<ohos::multimodalAwareness::onScreen::ContentOptions> options);
+taihe::string DeclarePageInfoSync(ohos::multimodalAwareness::onScreen::OnscreenPageInfo info);
+void UpdatePageInfoSync(taihe::array<ohos::multimodalAwareness::onScreen::OnscreenPageInfoEntry> infoList);
 } // namespace ANI::MultimodalAwareness
 #endif // OHOS_ANI_ONSCREENAWARENESS_H

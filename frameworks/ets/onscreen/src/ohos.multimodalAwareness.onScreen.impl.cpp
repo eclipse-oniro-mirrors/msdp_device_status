@@ -258,6 +258,20 @@ ohos::multimodalAwareness::onScreen::PageContent GetPageContentSync(
     }
     return ConvertPageContent(pageContentInner);
 }
+
+taihe::string DeclarePageInfoSync(ohos::multimodalAwareness::onScreen::OnscreenPageInfo info)
+{
+    FI_HILOGI("DeclarePageInfoSync enter");
+    ThrowOnScreenErr(RET_NO_SUPPORT, "device not support");
+    return taihe::string("");
+}
+
+void UpdatePageInfoSync(taihe::array<ohos::multimodalAwareness::onScreen::OnscreenPageInfoEntry> infoList)
+{
+    FI_HILOGI("UpdatePageInfoSync enter");
+    ThrowOnScreenErr(RET_NO_SUPPORT, "device not support");
+    return;
+}
 } // namespace ANI::MultimodalAwareness
 
 // Since these macros are auto-generate, lint will cause false positive.
@@ -267,4 +281,6 @@ TH_EXPORT_CPP_API_UnregisterAwarenessCallback(ANI::MultimodalAwareness::Unregist
 TH_EXPORT_CPP_API_TriggerSync(ANI::MultimodalAwareness::TriggerSync);
 TH_EXPORT_CPP_API_SendControlEventSync(ANI::MultimodalAwareness::SendControlEventSync);
 TH_EXPORT_CPP_API_GetPageContentSync(ANI::MultimodalAwareness::GetPageContentSync);
+TH_EXPORT_CPP_API_DeclarePageInfoSync(ANI::MultimodalAwareness::DeclarePageInfoSync);
+TH_EXPORT_CPP_API_UpdatePageInfoSync(ANI::MultimodalAwareness::UpdatePageInfoSync);
 // NOLINTEND
