@@ -66,7 +66,7 @@ config("devicestatus_services_public_config") {
 # Dedicated to devicestatus_static_service's dependents (fuzz/UT only)
 config("devicestatus_static_service_test_config") {
   defines = device_status_default_defines
-   if (device_status_memmgr_enable) {
+  if (device_status_memmgr_enable) {
     defines += [ "MEMMGR_ENABLE" ]
   }
   if (device_status_behavior_awareness_enable) {
