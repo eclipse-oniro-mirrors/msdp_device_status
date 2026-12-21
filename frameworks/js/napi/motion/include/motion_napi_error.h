@@ -26,6 +26,20 @@
 
 namespace OHOS {
 namespace Msdp {
+namespace MotionError {
+constexpr char PARAMETER_PREFIX[] = "Parameter error. ";
+
+inline std::string ParameterCount(int32_t expected, size_t actual)
+{
+    return "Incorrect parameter count. Expected: " + std::to_string(expected) + ", Actual: " + std::to_string(actual);
+}
+
+inline std::string ParamType(int32_t index, const std::string &expected, const std::string &actual)
+{
+    return "Param[" + std::to_string(index) + "] type mismatch. Expected: " + expected + ", Actual: " + actual;
+}
+} // namespace MotionError
+
 constexpr int32_t PERMISSION_EXCEPTION { 201 };
 constexpr int32_t NO_SYSTEM_API { 202 };
 constexpr int32_t PARAM_EXCEPTION { 401 };
@@ -50,6 +64,7 @@ const std::map<int32_t, std::string> ERROR_MESSAGES = {
 napi_value CreateMotionNapiError(const napi_env &env, int32_t errorCode, const std::string &errorMsg);
 std::optional<std::string> GetMotionErrMsg(int32_t errorCode);
 void ThrowMotionErr(const napi_env &env, int32_t errorCode, const std::string &printMsg);
+const char *GetNapiTypeName(const napi_env &env, const napi_value &value);
 
 #define CHKRF_PARAM(env, condition, errMsg)               \
     do {                                                  \
