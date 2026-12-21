@@ -976,7 +976,7 @@ HWTEST_F(UtilityTest, UtityTest_StartWith1_004, TestSize.Level1)
 
 /**
  * @tc.name: UtityTest_StartWith1_005
- * @tc.desc:
+ * @tc.desc: Check string start With
  * @tc.type: FUNC
  * @tc.require:
  */
