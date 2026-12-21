@@ -104,6 +104,28 @@ const std::map<const std::string, int32_t> MOTION_TYPE_MAP = {
     { "remotePhotoStandingDetect", MOTION_TYPE_REMOTE_PHOTO },
     { "holdingHandChanged", MOTION_TYPE_HOLDING_HAND_STATUS },
 };
+const std::string VALID_MOTION_TYPES =
+    "operatingHandChanged, steadyStandingDetect, remotePhotoStandingDetect, holdingHandChanged";
+
+std::string GetParamErrorMsg(napi_env env, napi_value *args, size_t argc,
+    const std::vector<std::string> &expectedTypes)
+{
+    if (argc != expectedTypes.size()) {
+        return MotionError::ParameterCount(static_cast<int32_t>(expectedTypes.size()), argc);
+    }
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        if (napi_typeof(env, args[i], &valueType) != napi_ok) {
+            break;
+        }
+        const std::string &expectedType = expectedTypes[i];
+        if ((expectedType == "string" && valueType != napi_string) ||
+            (expectedType == "function" && valueType != napi_function)) {
+            return MotionError::ParamType(static_cast<int32_t>(i), expectedType, GetNapiTypeName(env, args[i]));
+        }
+    }
+    return "validateargstype failed";
+}
 std::mutex g_instancesMutex;
 std::unordered_map<napi_env, std::weak_ptr<MotionNapi>> g_instances;
 std::mutex g_exportsMutex;
@@ -778,7 +800,7 @@ napi_value MotionNapi::SubscribeMotion(napi_env env, napi_callback_info info)
     }
 
     if (!ValidateArgsType(env, args, argc, EXPECTED_SUB_ARG_TYPES)) {
-        ThrowMotionErr(env, PARAM_EXCEPTION, "validateargstype failed");
+        ThrowMotionErr(env, PARAM_EXCEPTION, GetParamErrorMsg(env, args, argc, EXPECTED_SUB_ARG_TYPES));
         return nullptr;
     }
 
@@ -790,7 +812,7 @@ napi_value MotionNapi::SubscribeMotion(napi_env env, napi_callback_info info)
 
     int32_t type = GetMotionType(typeStr);
     if (type == INVALID_MOTION_TYPE) {
-        ThrowMotionErr(env, PARAM_EXCEPTION, "Type is illegal");
+        ThrowMotionErr(env, PARAM_EXCEPTION, MotionError::ParamType(ARG_0, VALID_MOTION_TYPES, typeStr));
         return nullptr;
     }
 
@@ -880,7 +902,7 @@ napi_value MotionNapi::SubscribeNamedMotion(napi_env env, napi_callback_info inf
     }
 
     if (!ValidateArgsType(env, args, argc, EXPECTED_SUB_ARG_TYPES_FUNCTION)) {
-        ThrowMotionErr(env, PARAM_EXCEPTION, "validateargstype failed");
+        ThrowMotionErr(env, PARAM_EXCEPTION, GetParamErrorMsg(env, args, argc, EXPECTED_SUB_ARG_TYPES_FUNCTION));
         return nullptr;
     }
 #ifdef MOTION_ENABLE
@@ -974,7 +996,7 @@ napi_value MotionNapi::UnSubscribeMotion(napi_env env, napi_callback_info info)
         expectedArgs = EXPECTED_UNSUB_ONE_ARG_TYPES;
     }
     if (!ValidateArgsType(env, args, argc, expectedArgs)) {
-        ThrowMotionErr(env, PARAM_EXCEPTION, "validateargstype failed");
+        ThrowMotionErr(env, PARAM_EXCEPTION, GetParamErrorMsg(env, args, argc, expectedArgs));
         return nullptr;
     }
 
@@ -986,7 +1008,7 @@ napi_value MotionNapi::UnSubscribeMotion(napi_env env, napi_callback_info info)
 
     int32_t type = GetMotionType(typeStr);
     if (type == INVALID_MOTION_TYPE) {
-        ThrowMotionErr(env, PARAM_EXCEPTION, "Type is illegal");
+        ThrowMotionErr(env, PARAM_EXCEPTION, MotionError::ParamType(ARG_0, VALID_MOTION_TYPES, typeStr));
         return nullptr;
     }
 
@@ -1054,11 +1076,12 @@ napi_value MotionNapi::UnSubscribeNamedMotion(napi_env env, napi_callback_info i
         return nullptr;
     }
     if (argc > ARG_1) {
-        ThrowMotionErr(env, PARAM_EXCEPTION, "wrong number of arguments");
+        ThrowMotionErr(env, PARAM_EXCEPTION, MotionError::ParameterCount(ARG_1, argc));
         return nullptr;
     }
     if (argc == 1 && !ValidateMotionOffArgsType(env, argc, args[ARG_0])) {
-        ThrowMotionErr(env, PARAM_EXCEPTION, "validateargstype failed");
+        ThrowMotionErr(env, PARAM_EXCEPTION,
+            MotionError::ParamType(ARG_0, "function", GetNapiTypeName(env, args[ARG_0])));
         return nullptr;
     }
 #ifdef MOTION_ENABLE

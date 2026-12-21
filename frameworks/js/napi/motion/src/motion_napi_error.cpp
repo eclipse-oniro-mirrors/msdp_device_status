@@ -47,13 +47,37 @@ std::optional<std::string> GetMotionErrMsg(int32_t errorCode)
 void ThrowMotionErr(const napi_env &env, int32_t errorCode, const std::string &printMsg)
 {
     FI_HILOGE("printMsg:%{public}s, errorCode:%{public}d", printMsg.c_str(), errorCode);
-    std::optional<std::string> msg = GetMotionErrMsg(errorCode);
+    std::optional<std::string> msg = (errorCode == PARAM_EXCEPTION ?
+        std::optional<std::string>(MotionError::PARAMETER_PREFIX + printMsg) : GetMotionErrMsg(errorCode));
     if (!msg) {
         FI_HILOGE("errorCode:%{public}d is invalid", errorCode);
         return;
     }
     napi_value error = CreateMotionNapiError(env, errorCode, msg.value());
     napi_throw(env, error);
+}
+
+const char *GetNapiTypeName(const napi_env &env, const napi_value &value)
+{
+    napi_valuetype type = napi_undefined;
+    if (napi_typeof(env, value, &type) != napi_ok) {
+        FI_HILOGE("napi_typeof fail");
+        return "unknown";
+    }
+    static const std::map<napi_valuetype, const char *> typeNames = {
+        { napi_undefined, "undefined" },
+        { napi_null, "null" },
+        { napi_boolean, "boolean" },
+        { napi_number, "number" },
+        { napi_string, "string" },
+        { napi_symbol, "symbol" },
+        { napi_object, "object" },
+        { napi_function, "function" },
+        { napi_external, "external" },
+        { napi_bigint, "bigint" },
+    };
+    auto iter = typeNames.find(type);
+    return iter != typeNames.end() ? iter->second : "unknown";
 }
 } // namespace Msdp
 } // namespae OHOS
