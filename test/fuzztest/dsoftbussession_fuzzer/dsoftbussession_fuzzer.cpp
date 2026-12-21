@@ -92,6 +92,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
     FuzzedDataProvider provider(data, size);
     OHOS::Msdp::DeviceStatus::InitSocketFuzzTest(provider);
     OHOS::Msdp::DeviceStatus::SendHeartBeatFuzzTest(provider);
+    OHOS::Msdp::DeviceStatus::DSoftbusAdapterImpl::DestroyInstance();
     return 0;
 }
 } // namespace DeviceStatus
