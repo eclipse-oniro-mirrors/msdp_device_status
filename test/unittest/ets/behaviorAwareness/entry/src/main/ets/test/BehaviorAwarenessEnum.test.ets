@@ -1,6 +1,5 @@
-'use static';
 /**
- * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,30 +13,30 @@
  * limitations under the License.
  */
 import hilog from '@ohos.hilog';
-import { describe, it, expect, TestType, Size, Level } from "@ohos/hypium-static/src/main/indexStatic";
+import { describe, it, expect, TestType, Size, Level } from "@ohos/hypium";
 import { BusinessError } from '@ohos.base';
 import behaviorAwareness from '@ohos.multimodalAwareness.behaviorAwareness';
 
-const TAG: string = 'BehaviorAwarenessEnumStaticTest';
-let domain: int = 0x0000;
+const TAG: string = 'BehaviorAwarenessEnumTest';
+let domain: number = 0x0000;
 
 const logI = (msg: string): void => hilog.info(domain, TAG, msg);
 const logE = (msg: string): void => hilog.error(domain, TAG, msg);
 
-export default function behaviorAwarenessEnumStaticTest() {
-  describe('BehaviorAwarenessEnumStaticTest', (): void => {
-    logI('====> behaviorAwarenessEnumStaticTest describe enter');
+export default function behaviorAwarenessEnumTest() {
+  describe('BehaviorAwarenessEnumTest', (): void => {
+    logI('====> behaviorAwarenessEnumTest describe enter');
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_PERCEPTIONDOMAIN_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_PERCEPTIONDOMAIN_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_PERCEPTIONDOMAIN_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_PERCEPTIONDOMAIN_0100
      * @tc.desc Verify all members of PerceptionDomain enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_PERCEPTIONDOMAIN_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_PERCEPTIONDOMAIN_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testPerceptionDomainEnumValue start');
       try {
         expect(behaviorAwareness.PerceptionDomain.HABIT_AWARENESS).assertEqual('habitAwareness');
@@ -49,15 +48,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_PATTERNTYPE_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_PATTERNTYPE_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_PATTERNTYPE_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_PATTERNTYPE_0100
      * @tc.desc Verify all members of PatternType enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_PATTERNTYPE_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_PATTERNTYPE_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testPatternTypeEnumValue start');
       try {
         expect(behaviorAwareness.PatternType.TIME_PATTERN).assertEqual('timePattern');
@@ -71,15 +70,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_EVENTTYPE_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_EVENTTYPE_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_EVENTTYPE_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_EVENTTYPE_0100
      * @tc.desc Verify all members of EventType enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_EVENTTYPE_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_EVENTTYPE_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testEventTypeEnumValue start');
       try {
         expect(behaviorAwareness.EventType.DAILY_TIME).assertEqual('dailyTime');
@@ -108,15 +107,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_ACTIONTYPE_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_ACTIONTYPE_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_ACTIONTYPE_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_ACTIONTYPE_0100
      * @tc.desc Verify all members of ActionType enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_ACTIONTYPE_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_ACTIONTYPE_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testActionTypeEnumValue start');
       try {
         expect(behaviorAwareness.ActionType.APP_CLOSE).assertEqual('appClose');
@@ -144,15 +143,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_SOUNDMODE_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_SOUNDMODE_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_SOUNDMODE_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_SOUNDMODE_0100
      * @tc.desc Verify all members of SoundMode enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_SOUNDMODE_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_SOUNDMODE_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testSoundModeEnumValue start');
       try {
         expect(behaviorAwareness.SoundMode.VIBRATE).assertEqual('vibrate');
@@ -166,15 +165,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_BLUETOOTHDEVICETYPE_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_BLUETOOTHDEVICETYPE_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_BLUETOOTHDEVICETYPE_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_BLUETOOTHDEVICETYPE_0100
      * @tc.desc Verify all members of BluetoothDeviceType enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_BLUETOOTHDEVICETYPE_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_BLUETOOTHDEVICETYPE_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testBluetoothDeviceTypeEnumValue start');
       try {
         expect(behaviorAwareness.BluetoothDeviceType.DEFAULT).assertEqual(0);
@@ -193,15 +192,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_FEEDBACKTYPE_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_FEEDBACKTYPE_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_FEEDBACKTYPE_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_FEEDBACKTYPE_0100
      * @tc.desc Verify all members of FeedbackType enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_FEEDBACKTYPE_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_FEEDBACKTYPE_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testFeedbackTypeEnumValue start');
       try {
         expect(behaviorAwareness.FeedbackType.ACCEPT).assertEqual(0);
@@ -217,15 +216,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_RECURRENCETYPE_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_RECURRENCETYPE_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_RECURRENCETYPE_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_RECURRENCETYPE_0100
      * @tc.desc Verify all members of RecurrenceType enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_RECURRENCETYPE_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_RECURRENCETYPE_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testRecurrenceTypeEnumValue start');
       try {
         expect(behaviorAwareness.RecurrenceType.DAILY).assertEqual('daily');
@@ -240,15 +239,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_LOCATIONTYPE_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_LOCATIONTYPE_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_LOCATIONTYPE_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_LOCATIONTYPE_0100
      * @tc.desc Verify all members of LocationType enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_LOCATIONTYPE_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_LOCATIONTYPE_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testLocationTypeEnumValue start');
       try {
         expect(behaviorAwareness.LocationType.HOME).assertEqual('home');
@@ -262,15 +261,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_LOCATIONSTATUSTYPE_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_LOCATIONSTATUSTYPE_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_LOCATIONSTATUSTYPE_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_LOCATIONSTATUSTYPE_0100
      * @tc.desc Verify all members of LocationStatusType enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_LOCATIONSTATUSTYPE_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_LOCATIONSTATUSTYPE_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testLocationStatusTypeEnumValue start');
       try {
         expect(behaviorAwareness.LocationStatusType.ENTER).assertEqual('enter');
@@ -283,15 +282,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_OPERATION_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_OPERATION_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_OPERATION_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_OPERATION_0100
      * @tc.desc Verify all members of Operation enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_OPERATION_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_OPERATION_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testOperationEnumValue start');
       try {
         expect(behaviorAwareness.Operation.ON).assertEqual('on');
@@ -305,15 +304,15 @@ export default function behaviorAwarenessEnumStaticTest() {
     });
 
     /**
-     * @tc.number SUB_MSDP_BehaviorAwareness_ADJUSTMENTDIRECTION_Static_0100
-     * @tc.name SUB_MSDP_BehaviorAwareness_ADJUSTMENTDIRECTION_Static_0100
+     * @tc.number SUB_MSDP_BehaviorAwareness_ADJUSTMENTDIRECTION_0100
+     * @tc.name SUB_MSDP_BehaviorAwareness_ADJUSTMENTDIRECTION_0100
      * @tc.desc Verify all members of AdjustmentDirection enum have correct values.
      * @tc.level Level0
      * @tc.size MediumTest
      * @tc.type Function
      * @co.authored.by.agent
      */
-    it('SUB_MSDP_BehaviorAwareness_ADJUSTMENTDIRECTION_Static_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
+    it('SUB_MSDP_BehaviorAwareness_ADJUSTMENTDIRECTION_0100', TestType.FUNCTION | Size.MEDIUMTEST | Level.LEVEL0, (): void => {
       logI('====> testAdjustmentDirectionEnumValue start');
       try {
         expect(behaviorAwareness.AdjustmentDirection.UP).assertEqual('up');

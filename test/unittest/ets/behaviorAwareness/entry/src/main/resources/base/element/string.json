@@ -1,0 +1,16 @@
+{
+    "string": [
+        {
+            "name": "testModule_entry_dsc",
+            "value": "behaviorAwareness test module entry"
+        },
+        {
+            "name": "testModule_entry_main",
+            "value": "behaviorAwareness test module entry ability"
+        },
+        {
+            "name": "entry_label",
+            "value": "ActsMsdpBehaviorAwarenessEtsTest"
+        }
+    ]
+}
