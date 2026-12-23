@@ -108,10 +108,6 @@ napi_value OnScreenNapi::Init(napi_env env, napi_value exports)
     }
 #endif
     return exports;
-
-    
-    FI_HILOGD("Exit");
-    return exports;
 }
 
 bool OnScreenNapi::InitBaseEnums(napi_env env, napi_value exports)
@@ -148,7 +144,6 @@ bool OnScreenNapi::InitBaseEnums(napi_env env, napi_value exports)
 
 bool OnScreenNapi::InitPageInfoEnums(napi_env env, napi_value)
 {
-    
     napi_value napiItemName;
     napi_status status = napi_create_object(env, &napiItemName);
     if (status != napi_ok) {
