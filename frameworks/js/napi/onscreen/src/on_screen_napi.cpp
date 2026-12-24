@@ -101,9 +101,11 @@ napi_value OnScreenNapi::Init(napi_env env, napi_value exports)
     if (!InitBaseEnums(env, exports)) {
         return nullptr;
     }
+#ifndef DEVICE_STATUS_PHONE_STANDARD_LITE
     if (!InitPageInfoEnums(env, exports)) {
         return nullptr;
     }
+#endif
     return exports;
 }
 
@@ -148,9 +150,9 @@ bool OnScreenNapi::InitPageInfoEnums(napi_env env, napi_value exports)
         return false;
     }
     bool ret = SetInt32Property(env, napiItemName, ENUM_ITEM_NAME_LIVE, "LIVE");
-    ret = ret && SetPropertyName(env, exports, "OnScreenPageItemName", napiItemName);
+    ret = ret && SetPropertyName(env, exports, "OnscreenPageItemName", napiItemName);
     if (!ret) {
-        FI_HILOGE("Failed set enum OnScreenPageItemName");
+        FI_HILOGE("Failed set enum OnscreenPageItemName");
         return false;
     }
 
@@ -161,9 +163,9 @@ bool OnScreenNapi::InitPageInfoEnums(napi_env env, napi_value exports)
         return false;
     }
     ret = SetInt32Property(env, napiItemType, ENUM_ITEM_TYPE_ONSCREEN_SCENARIO, "ONSCREEN_SCENARIO");
-    ret = ret && SetPropertyName(env, exports, "OnScreenPageItemType", napiItemType);
+    ret = ret && SetPropertyName(env, exports, "OnscreenPageItemType", napiItemType);
     if (!ret) {
-        FI_HILOGE("Failed set enum OnScreenPageItemType");
+        FI_HILOGE("Failed set enum OnscreenPageItemType");
         return false;
     }
 
@@ -177,9 +179,9 @@ bool OnScreenNapi::InitPageInfoEnums(napi_env env, napi_value exports)
     ret = ret && SetInt32Property(env, napiLiveStatus, ENUM_LIVE_STATUS_STOP, "STOP");
     ret = ret && SetInt32Property(env, napiLiveStatus, ENUM_LIVE_STATUS_PAUSE, "PAUSE");
     ret = ret && SetInt32Property(env, napiLiveStatus, ENUM_LIVE_STATUS_RESUME, "RESUME");
-    ret = ret && SetPropertyName(env, exports, "OnScreenLiveStatus", napiLiveStatus);
+    ret = ret && SetPropertyName(env, exports, "OnscreenLiveStatus", napiLiveStatus);
     if (!ret) {
-        FI_HILOGE("Failed set enum OnScreenLiveStatus");
+        FI_HILOGE("Failed set enum OnscreenLiveStatus");
         return false;
     }
     return true;
