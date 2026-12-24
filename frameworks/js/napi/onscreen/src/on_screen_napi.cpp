@@ -66,13 +66,13 @@ const std::set<std::string> CAP_LIST = {
     "SystemNotification",
     "PageRecall",
 };
+#endif
 constexpr int32_t ENUM_ITEM_NAME_LIVE = 0;
 constexpr int32_t ENUM_ITEM_TYPE_ONSCREEN_SCENARIO = 0;
 constexpr int32_t ENUM_LIVE_STATUS_START = 0;
 constexpr int32_t ENUM_LIVE_STATUS_STOP = 1;
 constexpr int32_t ENUM_LIVE_STATUS_PAUSE = 2;
 constexpr int32_t ENUM_LIVE_STATUS_RESUME = 3;
-#endif
 } // namespace
 
 OnScreenNapi::OnScreenNapi(napi_env env, napi_value thisVar)
@@ -94,7 +94,6 @@ napi_value OnScreenNapi::Init(napi_env env, napi_value exports)
         DECLARE_NAPI_STATIC_FUNCTION("trigger", Trigger),
         DECLARE_NAPI_STATIC_FUNCTION("declarePageInfo", DeclarePageInfo),
         DECLARE_NAPI_STATIC_FUNCTION("updatePageInfo", UpdatePageInfo),
-        DECLARE_NAPI_STATIC_FUNCTION("updatePageInfo", UpdatePageInfo),
 #endif
     };
     MSDP_CALL(napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
@@ -102,11 +101,9 @@ napi_value OnScreenNapi::Init(napi_env env, napi_value exports)
     if (!InitBaseEnums(env, exports)) {
         return nullptr;
     }
-#ifndef DEVICE_STATUS_PHONE_STANDARD_LITE
     if (!InitPageInfoEnums(env, exports)) {
         return nullptr;
     }
-#endif
     return exports;
 }
 
@@ -142,7 +139,7 @@ bool OnScreenNapi::InitBaseEnums(napi_env env, napi_value exports)
     return true;
 }
 
-bool OnScreenNapi::InitPageInfoEnums(napi_env env, napi_value)
+bool OnScreenNapi::InitPageInfoEnums(napi_env env, napi_value exports)
 {
     napi_value napiItemName;
     napi_status status = napi_create_object(env, &napiItemName);
@@ -163,7 +160,7 @@ bool OnScreenNapi::InitPageInfoEnums(napi_env env, napi_value)
         FI_HILOGE("Failed create object");
         return false;
     }
-    ret = SetInt32Property(env, napiItemType, ENUM_ITEM_TYPE_ONSCREEN_SCENARIO, "ONSCREEN_SCEMARIO");
+    ret = SetInt32Property(env, napiItemType, ENUM_ITEM_TYPE_ONSCREEN_SCENARIO, "ONSCREEN_SCENARIO");
     ret = ret && SetPropertyName(env, exports, "OnScreenPageItemType", napiItemType);
     if (!ret) {
         FI_HILOGE("Failed set enum OnScreenPageItemType");
