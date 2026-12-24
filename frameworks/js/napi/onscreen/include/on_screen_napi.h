@@ -93,6 +93,8 @@ private:
     static bool SendControlEventExec(SendControlEventAsyncContext *asyncContext);
     static void SendControlEventExecCB(napi_env env, void *data);
     static void SendControlEventCompCB(napi_env env, napi_status status, void *data);
+    static bool InitBaseEnums(napi_env env, napi_value exports);
+    static bool InitPageInfoEnums(napi_env env, napi_value exports);
 
 #ifndef DEVICE_STATUS_PHONE_STANDARD_LITE
     // perception

@@ -67,6 +67,12 @@ const std::set<std::string> CAP_LIST = {
     "PageRecall",
 };
 #endif
+constexpr int32_t ENUM_ITEM_NAME_LIVE = 0;
+constexpr int32_t ENUM_ITEM_TYPE_ONSCREEN_SCENARIO = 0;
+constexpr int32_t ENUM_LIVE_STATUS_START = 0;
+constexpr int32_t ENUM_LIVE_STATUS_STOP = 1;
+constexpr int32_t ENUM_LIVE_STATUS_PAUSE = 2;
+constexpr int32_t ENUM_LIVE_STATUS_RESUME = 3;
 } // namespace
 
 OnScreenNapi::OnScreenNapi(napi_env env, napi_value thisVar)
@@ -91,35 +97,94 @@ napi_value OnScreenNapi::Init(napi_env env, napi_value exports)
 #endif
     };
     MSDP_CALL(napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
+
+    if (!InitBaseEnums(env, exports)) {
+        return nullptr;
+    }
+#ifndef DEVICE_STATUS_PHONE_STANDARD_LITE
+    if (!InitPageInfoEnums(env, exports)) {
+        return nullptr;
+    }
+#endif
+    return exports;
+}
+
+bool OnScreenNapi::InitBaseEnums(napi_env env, napi_value exports)
+{
     // 声明枚举值Scenario
     napi_value napiScenario;
     napi_status status = napi_create_object(env, &napiScenario);
     if (status != napi_ok) {
         FI_HILOGE("Failed create object");
-        return nullptr;
+        return false;
     }
     bool ret = SetInt32Property(env, napiScenario, static_cast<int32_t>(Scenario::UNKNOWN), "UNKNOWN");
     ret = ret && SetInt32Property(env, napiScenario, static_cast<int32_t>(Scenario::ARTICLE), "ARTICLE");
     ret = ret && SetPropertyName(env, exports, "Scenario", napiScenario);
     if (!ret) {
         FI_HILOGE("Failed set enum scenario");
-        return nullptr;
+        return false;
     }
     // 声明枚举值EventType
     napi_value napiEventType;
     status = napi_create_object(env, &napiEventType);
     if (status != napi_ok) {
         FI_HILOGE("Failed create object");
-        return nullptr;
+        return false;
     }
     ret = SetInt32Property(env, napiEventType, static_cast<int32_t>(EventType::SCROLL_TO_HOOK), "SCROLL_TO_HOOK");
     ret = ret && SetPropertyName(env, exports, "EventType", napiEventType);
     if (!ret) {
         FI_HILOGE("Failed set enum eventtype");
-        return nullptr;
+        return false;
     }
-    FI_HILOGD("Exit");
-    return exports;
+    return true;
+}
+
+bool OnScreenNapi::InitPageInfoEnums(napi_env env, napi_value exports)
+{
+    napi_value napiItemName;
+    napi_status status = napi_create_object(env, &napiItemName);
+    if (status != napi_ok) {
+        FI_HILOGE("Failed create object");
+        return false;
+    }
+    bool ret = SetInt32Property(env, napiItemName, ENUM_ITEM_NAME_LIVE, "LIVE");
+    ret = ret && SetPropertyName(env, exports, "OnscreenPageItemName", napiItemName);
+    if (!ret) {
+        FI_HILOGE("Failed set enum OnscreenPageItemName");
+        return false;
+    }
+
+    napi_value napiItemType;
+    status = napi_create_object(env, &napiItemType);
+    if (status != napi_ok) {
+        FI_HILOGE("Failed create object");
+        return false;
+    }
+    ret = SetInt32Property(env, napiItemType, ENUM_ITEM_TYPE_ONSCREEN_SCENARIO, "ONSCREEN_SCENARIO");
+    ret = ret && SetPropertyName(env, exports, "OnscreenPageItemType", napiItemType);
+    if (!ret) {
+        FI_HILOGE("Failed set enum OnscreenPageItemType");
+        return false;
+    }
+
+    napi_value napiLiveStatus;
+    status = napi_create_object(env, &napiLiveStatus);
+    if (status != napi_ok) {
+        FI_HILOGE("Failed create object");
+        return false;
+    }
+    ret = SetInt32Property(env, napiLiveStatus, ENUM_LIVE_STATUS_START, "START");
+    ret = ret && SetInt32Property(env, napiLiveStatus, ENUM_LIVE_STATUS_STOP, "STOP");
+    ret = ret && SetInt32Property(env, napiLiveStatus, ENUM_LIVE_STATUS_PAUSE, "PAUSE");
+    ret = ret && SetInt32Property(env, napiLiveStatus, ENUM_LIVE_STATUS_RESUME, "RESUME");
+    ret = ret && SetPropertyName(env, exports, "OnscreenLiveStatus", napiLiveStatus);
+    if (!ret) {
+        FI_HILOGE("Failed set enum OnscreenLiveStatus");
+        return false;
+    }
+    return true;
 }
 
 #ifndef DEVICE_STATUS_PHONE_STANDARD_LITE
