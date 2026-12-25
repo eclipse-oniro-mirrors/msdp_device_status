@@ -88,7 +88,6 @@ napi_value OnScreenNapi::Init(napi_env env, napi_value exports)
         DECLARE_NAPI_STATIC_FUNCTION("trigger", Trigger),
         DECLARE_NAPI_STATIC_FUNCTION("declarePageInfo", DeclarePageInfo),
         DECLARE_NAPI_STATIC_FUNCTION("updatePageInfo", UpdatePageInfo),
-        
 #endif
     };
     MSDP_CALL(napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));

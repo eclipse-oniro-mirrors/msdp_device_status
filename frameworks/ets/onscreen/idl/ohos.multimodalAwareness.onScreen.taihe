@@ -135,7 +135,7 @@ enum OnscreenLiveStatus : i32 {
 struct OnscreenPageItemInfo {
     itemName: OnscreenPageItemName;
     itemType: OnscreenPageItemType;
-    liveStatus: OnscreenLiveStatus;
+    liveStatus: Optional<OnscreenLiveStatus>;
 }
 
 struct OnscreenPageItem {
